@@ -280,21 +280,46 @@ internal fun BytecodePatchContext.offerDownloadOnEveryReel() {
         }
     }
 
-    // Each return of the reduced list hands the list through the extension first. The return is
-    // replaced rather than preceded, because a jump to the return lands on what replaces it and
-    // would skip anything put in front of it.
+    // Each return of the reduced list hands the list through the extension first. When Kotlin's
+    // ListBuilder.build() (static (List)->List) freezes the list right before return, insert
+    // addTo() BEFORE the freeze so the list is still mutable!
     val list = mutable(reduced)
     reducedReturns.sortedDescending().forEach { index ->
-        val register = (list.getInstruction(index) as OneRegisterInstruction).registerA
-        val scratch = if (register == 0) 1 else 0
-        list.replaceInstruction(index, "sget-object v$scratch, $DOWNLOAD")
-        list.addInstructions(
-            index + 1,
-            """
-                invoke-static { v$register, v$scratch }, $ADD_TO
-                return-object v$register
-            """,
-        )
+        val insns = list.implementation!!.instructions.toList()
+        val prevMove = insns.getOrNull(index - 1)
+        val prevCall = insns.getOrNull(index - 2)
+        val prevRef = (prevCall as? ReferenceInstruction)?.reference as? MethodReference
+        val isFreeze = prevMove?.opcode == Opcode.MOVE_RESULT_OBJECT &&
+            (prevCall?.opcode == Opcode.INVOKE_STATIC || prevCall?.opcode == Opcode.INVOKE_STATIC_RANGE) &&
+            prevRef != null &&
+            prevRef.parameterTypes.map(Any::toString) == listOf("Ljava/util/List;") &&
+            prevRef.returnType.startsWith("L")
+        if (isFreeze && prevCall != null) {
+            val listReg = when (prevCall) {
+                is FiveRegisterInstruction -> prevCall.registerC
+                is RegisterRangeInstruction -> prevCall.startRegister
+                else -> (list.getInstruction(index) as OneRegisterInstruction).registerA
+            }
+            val scratch = if (listReg == 0) 1 else 0
+            list.addInstructions(
+                index - 2,
+                """
+                    sget-object v$scratch, $DOWNLOAD
+                    invoke-static { v$listReg, v$scratch }, $ADD_TO
+                """,
+            )
+        } else {
+            val register = (list.getInstruction(index) as OneRegisterInstruction).registerA
+            val scratch = if (register == 0) 1 else 0
+            list.replaceInstruction(index, "sget-object v$scratch, $DOWNLOAD")
+            list.addInstructions(
+                index + 1,
+                """
+                    invoke-static { v$register, v$scratch }, $ADD_TO
+                    return-object v$register
+                """,
+            )
+        }
     }
 
     // Download, and the two rows a photo with music gets in its place, go to save() first.
