@@ -34,6 +34,32 @@ class DalvikVm(
     private val methodCache = ConcurrentHashMap<String, Method>()
     private val ctorCache = ConcurrentHashMap<String, Constructor<*>>()
 
+    private val unsafeInstance: Any? by lazy {
+        runCatching {
+            val uc = Class.forName("sun.misc.Unsafe")
+            val f = uc.getDeclaredField("theUnsafe")
+            f.isAccessible = true
+            f.get(null)
+        }.getOrNull()
+    }
+
+    private val allocateInstanceMethod: Method? by lazy {
+        runCatching {
+            unsafeInstance?.javaClass?.getMethod("allocateInstance", Class::class.java)
+        }.getOrNull()
+    }
+
+    private fun allocateUninitialized(clazz: Class<*>): Any {
+        val u = unsafeInstance
+        val alloc = allocateInstanceMethod
+        if (u != null && alloc != null) {
+            return alloc.invoke(u, clazz)!!
+        }
+        val noArg = clazz.getDeclaredConstructor()
+        noArg.isAccessible = true
+        return noArg.newInstance()
+    }
+
     fun resolveClass(descriptor: String): Class<*> {
         classCache[descriptor]?.let { return it }
         val resolved = when (descriptor) {
@@ -634,7 +660,22 @@ class DalvikVm(
                             val uninit = receiver as? UninitializedInstance
                             val ctor = resolveConstructor(ins.refStr1, ins.refParams)
                             val created = try {
-                                ctor.newInstance(*callArgs)
+                                if (uninit != null && uninit.clazz != ctor.declaringClass) {
+                                    // R8 inlined subclass.<init> into caller, calling super.<init>() directly on NEW_INSTANCE(subclass).
+                                    val instance = allocateUninitialized(uninit.clazz)
+                                    if (ctor.declaringClass != Any::class.java) {
+                                        @Suppress("UNCHECKED_CAST")
+                                        val invoker = xposed.getInvoker(ctor as Constructor<Any>)
+                                        invoker.setType(XposedInterface.Invoker.Type.ORIGIN)
+                                        val special = invoker.javaClass.methods.firstOrNull {
+                                            it.name == "invokeSpecial" && it.parameterCount == 2
+                                        }
+                                        special?.invoke(invoker, instance, callArgs)
+                                    }
+                                    instance
+                                } else {
+                                    ctor.newInstance(*callArgs)
+                                }
                             } catch (e: InvocationTargetException) {
                                 throw e.targetException ?: e
                             }
