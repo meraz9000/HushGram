@@ -30,6 +30,7 @@ import android.view.ViewGroup
 import android.view.Window
 import app.hushgram.extension.instagram.direct.MessagesLock
 import app.hushgram.extension.instagram.direct.ScreenshotBlock
+import app.hushgram.extension.instagram.download.ReelDownload
 import app.hushgram.extension.instagram.media.HdrBoost
 import app.hushgram.extension.instagram.misc.AccentColor
 import app.hushgram.extension.instagram.misc.ExternalBrowser
@@ -43,7 +44,9 @@ import com.pixelroot.hushgram.HushGramVectorConfig
 import io.github.libxposed.api.XposedInterface
 import java.lang.reflect.Executable
 import java.lang.reflect.Modifier
+import java.util.Collections
 import java.util.Locale
+import java.util.WeakHashMap
 
 /**
  * Native Vector (`libxposed` API 101/102) framework & resource-replacement hooks.
@@ -72,6 +75,9 @@ object FrameworkRuntimeHooks {
     private const val GUARD_HDR = 1 shl 7
     private const val GUARD_RESOURCES = 1 shl 8
     private const val GUARD_LOGO_PRESS = 1 shl 9
+    private const val GUARD_REEL_ROW = 1 shl 10
+
+    private val reelSheetsWithDownload = Collections.synchronizedMap(WeakHashMap<Any, Boolean>())
 
     private const val PRISM_BLACK_INT = 0xFF0C1014.toInt()
     private const val PRISM_SHEET_DARK_INT = 0xFF191C1F.toInt()
@@ -700,6 +706,69 @@ object FrameworkRuntimeHooks {
             val orig = chain.proceed() as? ColorStateList ?: return@hookSafe null
             nonReentrant(GUARD_RESOURCES, { orig }) {
                 AccentColor.list(orig)
+            }
+        }
+
+        // -----------------------------------------------------------------------------------------
+        // 10. Reel Download Row Injection (Instagram 458 new Reels 3-dot sheet bypasses X.0CHw.A07)
+        // -----------------------------------------------------------------------------------------
+        val reelMenuHelper = loadClass("X.08QB")
+        val mediaOptionClass = loadClass("com.instagram.feed.media.mediaoption.MediaOption\$Option")
+        val downloadOption = runCatching { mediaOptionClass?.getField("DOWNLOAD")?.get(null) }.getOrNull()
+        if (reelMenuHelper != null && downloadOption != null) {
+            val addRowMethod = reelMenuHelper.declaredMethods.firstOrNull {
+                it.name == "A0c" && it.parameterCount == 4 && it.returnType == Void.TYPE
+            }
+            if (addRowMethod != null) {
+                addRowMethod.isAccessible = true
+                hookSafe("X.08QB.A0c(ReelDownload)", addRowMethod) { chain ->
+                    val option = chain.getArg(1)
+                    val sheet = chain.getArg(2)
+                    if (option === downloadOption && sheet != null) {
+                        reelSheetsWithDownload[sheet] = true
+                        return@hookSafe chain.proceed()
+                    }
+                    val res = chain.proceed()
+                    if (sheet != null && reelSheetsWithDownload[sheet] != true) {
+                        val enabled = runCatching { ReelDownload.offer(false) }.getOrDefault(false)
+                        if (enabled) {
+                            nonReentrant(GUARD_REEL_ROW, { res }) {
+                                reelSheetsWithDownload[sheet] = true
+                                runCatching {
+                                    addRowMethod.invoke(
+                                        chain.thisObject,
+                                        chain.getArg(0),
+                                        downloadOption,
+                                        sheet,
+                                        chain.getArg(3),
+                                    )
+                                    xposed.log(Log.INFO, "HushGramVector", "Injected DOWNLOAD row into Reel 3-dot sheet")
+                                }.onFailure { t ->
+                                    xposed.log(Log.WARN, TAG, "Failed to inject DOWNLOAD row", t)
+                                }
+                                res
+                            }
+                        }
+                    }
+                    res
+                }
+            }
+        }
+
+        val clipsDownloadHelper = loadClass("X.0CHw")
+        if (clipsDownloadHelper != null) {
+            for (m in clipsDownloadHelper.declaredMethods) {
+                if (m.name == "A07" && m.returnType == Boolean::class.javaPrimitiveType && m.parameterCount == 2) {
+                    hookSafe("X.0CHw.A07", m) { chain ->
+                        val orig = chain.proceed() as Boolean
+                        runCatching { ReelDownload.offer(orig) }.getOrDefault(orig)
+                    }
+                } else if (m.name == "A0B" && m.returnType == Boolean::class.javaPrimitiveType && m.parameterCount == 2) {
+                    hookSafe("X.0CHw.A0B", m) { chain ->
+                        val orig = chain.proceed() as Boolean
+                        runCatching { ReelDownload.withhold(orig) }.getOrDefault(orig)
+                    }
+                }
             }
         }
 
