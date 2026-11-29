@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HushGram Vector</string>
+    <string name="module_description">Native Vector port of HushGram Morphe patches for stock Meta-signed Instagram.</string>
+</resources>
