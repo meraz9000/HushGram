@@ -15,6 +15,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
@@ -76,21 +77,39 @@ private class Bridge(val name: String, val receiver: String, val call: String, v
  * Each body uses its parameter register alone, so the stub's own register count doesn't matter,
  * and goes in first, ahead of the stub's own `return null`, which is then never reached.
  */
+private fun Method.containsKey(key: Int): Boolean =
+    implementation?.instructions?.any { ins ->
+        ins.loadsLiteral(key) || (ins is SwitchPayload && ins.switchElements.any { it.key == key })
+    } == true
+
 internal fun BytecodePatchContext.pandoCall(patch: String, type: String, field: String, returns: String): String {
     val key = field.hashCode()
-    val getters = classDefBy(type).methods.filter { method ->
+    val cd = classDefBy(type)
+    val getters = cd.methods.filter { method ->
         method.parameterTypes.isEmpty() && method.returnType == returns && !AccessFlags.STATIC.isSet(method.accessFlags) &&
             method.implementation?.instructions?.any { it.loadsLiteral(key) } == true
     }
     getters.singleOrNull()?.let { return virtual(it) }
-    val dispatcher = classDefBy(type).methods.singleOrNull {
+    val hex = Integer.toHexString(key)
+    cd.methods.firstOrNull {
+        !AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == "Ljava/lang/Object;" &&
+            it.parameterTypes.map(Any::toString) == listOf("I") && it.containsKey(key)
+    }?.let { disp ->
+        return """
+            const v0, 0x$hex
+            invoke-virtual {p0, v0}, $type->${disp.name}(I)Ljava/lang/Object;
+        """.trimIndent()
+    }
+    cd.methods.firstOrNull {
         AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == "Ljava/lang/Object;" &&
-            it.parameterTypes.map(Any::toString) == listOf(type, "I")
-    } ?: throw PatchException("$patch: expected one getter on $type answering $returns for $field, found none")
-    return """
-        const v0, 0x${Integer.toHexString(key)}
-        invoke-static {p0, v0}, $type->${dispatcher.name}(${type}I)Ljava/lang/Object;
-    """.trimIndent()
+            it.parameterTypes.map(Any::toString) == listOf(type, "I") && it.containsKey(key)
+    }?.let { disp ->
+        return """
+            const v0, 0x$hex
+            invoke-static {p0, v0}, $type->${disp.name}(${type}I)Ljava/lang/Object;
+        """.trimIndent()
+    }
+    throw PatchException("$patch: expected one getter or dispatcher on $type answering $returns for $field (0x$hex), found none")
 }
 
 internal fun BytecodePatchContext.mediaPandoCall(patch: String, field: String, returns: String): String =
