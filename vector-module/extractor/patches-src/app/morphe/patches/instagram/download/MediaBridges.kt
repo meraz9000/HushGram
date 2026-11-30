@@ -16,6 +16,9 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 
 /** Instagram's post, reel or story, which keeps its name. */
 internal const val MEDIA = "Lcom/instagram/feed/media/Media;"
@@ -483,16 +486,28 @@ private fun BytecodePatchContext.bridgeWriter(patch: String, bridges: List<Bridg
         } ?: throw PatchException("$patch: $INSTAGRAM_MEDIA has no static ${bridge.name}(Object)")
     }
     return {
-        found.forEach { (bridge, stub) ->
-            if (stub.implementation!!.instructions.first().opcode == Opcode.CHECK_CAST) return@forEach
+        found.forEach { (bridge, origStub) ->
+            if (origStub.implementation!!.instructions.first().opcode == Opcode.CHECK_CAST) return@forEach
+            val stub = if (origStub.implementation!!.registerCount < 2 && bridge.call.contains("v0")) {
+                val upgraded = ImmutableMethod(
+                    origStub.definingClass, origStub.name, origStub.parameters, origStub.returnType,
+                    origStub.accessFlags, origStub.annotations, origStub.hiddenApiRestrictions,
+                    ImmutableMethodImplementation(2, emptyList(), null, null),
+                ).toMutable()
+                stubs.remove(origStub)
+                stubs.add(upgraded)
+                upgraded
+            } else {
+                origStub
+            }
             stub.addInstructions(
                 0,
                 if (bridge.primitive) {
                     """
                         check-cast p0, ${bridge.receiver}
                         ${bridge.call}
-                        move-result p0
-                        return p0
+                        move-result v0
+                        return v0
                     """
                 } else {
                     """
