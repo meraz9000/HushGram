@@ -159,12 +159,12 @@ public final class RefreshConfirm {
      * whichever of the two refresh layouts it is, which the patch proves have one. Unpatched, it
      * finds the method by name.
      */
-    static void spinnerOff(View layout) throws ReflectiveOperationException { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(5, layout); }
+    static void spinnerOff(View layout) throws ReflectiveOperationException { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(2, layout); }
 
     /**
      * Filled in by the patch with a direct call of the method the nested-scrolling layout calls on
      * [listener] to refresh. Unpatched, it calls the one method of the listener's interface that
      * takes nothing.
      */
-    static void refresh(Object listener) throws ReflectiveOperationException { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(6, listener); }
+    static void refresh(Object listener) throws ReflectiveOperationException { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(3, listener); }
 }

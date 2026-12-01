@@ -212,17 +212,23 @@ public final class PaidPartnershipReels {
      * The post a Reels item carries, or null for anything else. The patch writes the body, which
      * checks the item is Instagram's clips item and reads its one post field. Null as built.
      */
-    public static Object media(Object item) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(45, item); }
+    public static Object media(Object item) {
+        return null;
+    }
 
     /**
      * A post's is_paid_partnership, or null when it doesn't say. The patch writes the body, which
      * calls the post's getter for that field. Null as built.
      */
-    public static Boolean paidPartnership(Object media) { return (java.lang.Boolean) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(46, media); }
+    public static Boolean paidPartnership(Object media) {
+        return null;
+    }
 
     /**
      * A post's boosted_status, or null when it doesn't say. The patch writes the body, which calls
      * the post's getter for that field. Null as built.
      */
-    public static String boostedStatus(Object media) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(47, media); }
+    public static String boostedStatus(Object media) {
+        return null;
+    }
 }

@@ -65,7 +65,9 @@ public final class CallButtons {
      * Rewritten by the patch to answer the name of the kind of Instagram's button model [model].
      * Never called as written.
      */
-    public static String kindOf(Object model) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(2, model); }
+    public static String kindOf(Object model) {
+        return null;
+    }
 
     /**
      * Injected at the start of both methods of the header's binder that fill a button from its

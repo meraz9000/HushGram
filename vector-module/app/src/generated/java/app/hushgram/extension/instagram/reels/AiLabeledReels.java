@@ -168,23 +168,31 @@ public final class AiLabeledReels {
      * The post a Reels item carries, or null for anything else. The patch writes the body, which
      * checks the item is Instagram's clips item and reads its one post field. Null as built.
      */
-    public static Object media(Object item) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(39, item); }
+    public static Object media(Object item) {
+        return null;
+    }
 
     /**
      * A post's ai_label_info, or null when it has none. The patch writes the body, which calls the
      * post's getter for that field. Null as built.
      */
-    public static Object labelInfo(Object media) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(40, media); }
+    public static Object labelInfo(Object media) {
+        return null;
+    }
 
     /**
      * A label's should_read_attribution_label, or null when it doesn't say. The patch writes the
      * body, which calls the label's getter for that field. Null as built.
      */
-    public static Boolean readsLabel(Object info) { return (java.lang.Boolean) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(41, info); }
+    public static Boolean readsLabel(Object info) {
+        return null;
+    }
 
     /**
      * A label's attribution_label_text, or null when it has none. The patch writes the body, which
      * calls the label's getter for that field. Null as built.
      */
-    public static String labelText(Object info) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(42, info); }
+    public static String labelText(Object info) {
+        return null;
+    }
 }

@@ -49,7 +49,7 @@ internal const val BIND_FULL_NAME = "bindFullName"
 
 /** The profile screen's view model, which keeps the profile's user. Instagram keeps its name. */
 internal const val VIEW_MODEL = "Lcom/instagram/profile/fragment/UserDetailViewModel;"
-internal const val USER = "LX/02gr;"
+internal const val USER = "LX/02gl;"
 
 /** The signed-in account, whose `getUserId()` keeps its name, so your own profile gets no label. */
 internal const val USER_SESSION = "Lcom/instagram/common/session/UserSession;"

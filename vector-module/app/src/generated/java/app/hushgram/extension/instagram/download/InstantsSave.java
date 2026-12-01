@@ -522,11 +522,11 @@ public final class InstantsSave {
     }
 
     /** Filled in by the patch: the Media of [item], one of Instagram's instant items, or null. */
-    public static Object media(Object item) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(72, item); }
+    public static Object media(Object item) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(62, item); }
 
     /** Filled in by the patch: the Media of [item], the story or instant the viewer shows, or null. */
-    public static Object storyMedia(Object item) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(74, item); }
+    public static Object storyMedia(Object item) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(64, item); }
 
     /** Filled in by the patch: the resource id of the story viewer's reply bar. */
-    public static int replyBarId() { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(73); }
+    public static int replyBarId() { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(63); }
 }

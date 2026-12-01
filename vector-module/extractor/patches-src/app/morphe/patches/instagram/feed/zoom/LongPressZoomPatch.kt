@@ -40,7 +40,7 @@ internal const val ZOOM_TOUCH = "$LONG_PRESS_ZOOM->touch(Landroid/view/MotionEve
 internal const val ZOOM_PRESS = "$LONG_PRESS_ZOOM->press(Landroid/view/View;Ljava/lang/Object;)I"
 
 internal const val MEDIA_FRAME = "Lcom/instagram/ui/widget/framelayout/MediaFrameLayout;"
-private const val MEDIA = "Lcom/instagram/feed/media/Media;"
+private const val MEDIA = "LX/06oj;"
 private const val MOTION_EVENT = "Landroid/view/MotionEvent;"
 internal const val GESTURE_DETECTOR = "Landroid/view/GestureDetector;"
 private const val SIMPLE_LISTENER = "Landroid/view/GestureDetector\$SimpleOnGestureListener;"

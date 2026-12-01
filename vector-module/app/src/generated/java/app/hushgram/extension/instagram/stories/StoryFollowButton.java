@@ -243,5 +243,5 @@ public final class StoryFollowButton {
 
     /** Filled in by the patch: the root view of the story's view holder [holder]. */
     @Nullable
-    public static View itemView(Object holder) { return (android.view.View) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(43, holder); }
+    public static View itemView(Object holder) { return (android.view.View) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(36, holder); }
 }

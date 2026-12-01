@@ -67,7 +67,7 @@ public final class LikeAnimation {
 
     /** Filled in by the patch: the type's value for the plain heart, or null unpatched. */
     @Nullable
-    static Object noAnimation() { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(7); }
+    static Object noAnimation() { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(4); }
 
     /**
      * Injected first thing in the heart's set-up for a post, with Instagram's animation for it (null

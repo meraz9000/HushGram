@@ -31,7 +31,7 @@ internal const val OPENING = "$REEL_ORIGIN->opening(Ljava/lang/Object;)V"
 internal const val TAB_RESUMED = "$REEL_ORIGIN->reelsTabResumed(Ljava/lang/Object;)V"
 internal const val GRID_RESUMED = "$REEL_ORIGIN->postsGridResumed(Ljava/lang/Object;)V"
 
-internal const val MEDIA = "Lcom/instagram/feed/media/Media;"
+internal const val MEDIA = "LX/06oj;"
 internal const val FRAGMENT = "Landroidx/fragment/app/Fragment;"
 internal const val FRAGMENT_ACTIVITY = "Landroidx/fragment/app/FragmentActivity;"
 internal const val BUNDLE = "Landroid/os/Bundle;"

@@ -87,10 +87,13 @@ public final class CallConfirm {
      * Filled in by the patch: Instagram's own call start, on the chat's call starter, with the
      * arguments it was given. Only what {@link #hold} was handed may be passed.
      */
-    public static void startCall(Object starter, Object thread, Object entry, Object coWatch, boolean video) { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(1, starter, thread, entry, coWatch, video); }
+    public static void startCall(Object starter, Object thread, Object entry, Object coWatch, boolean video) {
+    }
 
     /** Filled in by the patch: the context of the chat screen the starter belongs to, the one Instagram's call start reads. */
-    public static Object contextOf(Object starter) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(0, starter); }
+    public static Object contextOf(Object starter) {
+        return null;
+    }
 
     /**
      * Injected first in the chat's call start, with its own arguments. Answers true when the call

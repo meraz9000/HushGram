@@ -158,7 +158,7 @@ public final class SettingsStatus {
     }
 
     public static boolean instants() {
-        return true;
+        return false;
     }
 
     /** Rewritten by the Show when someone was last active patch. */
@@ -175,7 +175,7 @@ public final class SettingsStatus {
     }
 
     public static boolean repostButton() {
-        return true;
+        return false;
     }
 
     public static boolean hideShareButton() {
@@ -229,7 +229,7 @@ public final class SettingsStatus {
     }
 
     public static boolean profileSuggestions() {
-        return true;
+        return false;
     }
 
     public static boolean profileHighlights() {
@@ -292,11 +292,11 @@ public final class SettingsStatus {
     }
 
     public static boolean paidPartnershipReels() {
-        return true;
+        return false;
     }
 
     public static boolean aiLabeledReels() {
-        return true;
+        return false;
     }
 
     public static boolean captionWordReels() {
@@ -401,7 +401,7 @@ public final class SettingsStatus {
 
     /** Rewritten by the Blur the bars around Reels patch. */
     public static boolean reelBlurBars() {
-        return true;
+        return false;
     }
 
     /** Rewritten by the Control taps and volume on Reels patch. */
@@ -414,7 +414,7 @@ public final class SettingsStatus {
     }
 
     public static boolean reelScrolling() {
-        return true;
+        return false;
     }
 
     public static boolean swipeToProfile() {
@@ -473,7 +473,7 @@ public final class SettingsStatus {
 
     /** Rewritten by the Ask before a call patch. */
     public static boolean askBeforeCall() {
-        return true;
+        return false;
     }
 
     public static boolean askBeforeLike() {

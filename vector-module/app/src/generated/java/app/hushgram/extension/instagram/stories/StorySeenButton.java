@@ -381,9 +381,9 @@ public final class StorySeenButton {
 
     /** Filled in by the patch: Instagram's id for [item], a story in the viewer. */
     @Nullable
-    public static String storyId(Object item) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(81, item); }
+    public static String storyId(Object item) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(71, item); }
 
     /** Filled in by the patch: the root view of the story's view holder [holder]. */
     @Nullable
-    public static View itemView(Object holder) { return (android.view.View) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(80, holder); }
+    public static View itemView(Object holder) { return (android.view.View) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(70, holder); }
 }

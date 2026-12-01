@@ -456,7 +456,7 @@ public final class InstantsSeen {
     }
 
     /** Filled in by the patch: the fetcher's current tray state, an AtomicReference value. */
-    public static Object fetcherState(Object fetcher) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(58, fetcher); }
+    public static Object fetcherState(Object fetcher) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(48, fetcher); }
 
     /**
      * Called with a bulk seen write's ids. With the switch on the list is not merged into the

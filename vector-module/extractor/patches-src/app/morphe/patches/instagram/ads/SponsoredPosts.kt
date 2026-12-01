@@ -8,7 +8,9 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLa
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patches.instagram.download.MEDIA
+import app.morphe.patches.instagram.download.mediaPandoCall
 import app.morphe.patches.instagram.feed.filterParsedFeedItems
 import app.morphe.patches.instagram.feed.findFeedItemHelper
 import app.morphe.patches.instagram.feed.suggested.itemPost
@@ -18,6 +20,8 @@ import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 
 /**
  * The model key of a post's ad details, which a sponsored post carries and no other post does.
@@ -61,7 +65,7 @@ internal const val SPONSORED_STUB = "sponsored"
 internal class SponsoredPosts(
     private val itemType: String,
     private val post: FieldReference,
-    private val details: Method,
+    private val detailsCall: String,
     private val stub: MutableMethod,
 ) {
     /**
@@ -71,23 +75,36 @@ internal class SponsoredPosts(
      * filter.
      */
     fun write(context: BytecodePatchContext) {
-        stub.addInstructionsWithLabels(
+        val targetStub = if (stub.implementation!!.registerCount < 2 && detailsCall.contains("v0")) {
+            val methods = context.mutableClassDefBy(ADS).methods
+            val upgraded = ImmutableMethod(
+                stub.definingClass, stub.name, stub.parameters, stub.returnType,
+                stub.accessFlags, stub.annotations, stub.hiddenApiRestrictions,
+                ImmutableMethodImplementation(2, emptyList(), null, null),
+            ).toMutable()
+            methods.remove(stub)
+            methods.add(upgraded)
+            upgraded
+        } else {
+            stub
+        }
+        targetStub.addInstructionsWithLabels(
             0,
             """
                 check-cast p0, $itemType
                 iget-object p0, p0, ${post.definingClass}->${post.name}:${post.type}
                 if-nez p0, :post
-                const/4 p0, 0x0
-                return p0
+                const/4 v0, 0x0
+                return v0
                 :post
-                invoke-virtual { p0 }, $MEDIA->${details.name}()${details.returnType}
+                $detailsCall
                 move-result-object p0
                 if-nez p0, :sponsored
-                const/4 p0, 0x0
-                return p0
+                const/4 v0, 0x0
+                return v0
                 :sponsored
-                const/4 p0, 0x1
-                return p0
+                const/4 v0, 0x1
+                return v0
             """,
         )
         context.filterParsedFeedItems(PATCH, FEED_ADS_FILTER, AD_UNITS)
@@ -98,12 +115,12 @@ internal class SponsoredPosts(
 internal fun BytecodePatchContext.findSponsoredPosts(): SponsoredPosts {
     val (itemType, _) = findFeedItemHelper(PATCH, AD_UNITS)
     val post = itemPost(itemType, PATCH)
-    val details = adDetailsGetter()
+    val detailsCall = mediaPandoCall(PATCH, AD_DETAILS, "Ljava/lang/Object;")
     val stub = mutableClassDefBy(ADS).methods.singleOrNull {
         it.name == SPONSORED_STUB && AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == "I" &&
             it.parameterTypes.map(Any::toString) == listOf("Ljava/lang/Object;")
     } ?: throw PatchException("$PATCH: $ADS has no static $SPONSORED_STUB(Object)I")
-    return SponsoredPosts(itemType, post, details, stub)
+    return SponsoredPosts(itemType, post, detailsCall, stub)
 }
 
 /**

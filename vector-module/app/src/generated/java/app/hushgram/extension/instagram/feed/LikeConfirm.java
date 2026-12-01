@@ -57,10 +57,10 @@ public final class LikeConfirm {
 
     /** Filled in by the patch: the context of the screen the Like button's handler belongs to, or null unpatched. */
     @Nullable
-    static Context contextOf(Object handler) { return (android.content.Context) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(3, handler); }
+    static Context contextOf(Object handler) { return (android.content.Context) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(0, handler); }
 
     /** Filled in by the patch: hands the Like button's handler what it was handed, again. */
-    static void likeAgain(Object handler, Object media, Object position, String module, Object done, int index) { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(4, handler, media, position, module, done, index); }
+    static void likeAgain(Object handler, Object media, Object position, String module, Object done, int index) { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(1, handler, media, position, module, done, index); }
 
     /**
      * Injected first thing in the Like button's handler, with its own arguments. True holds the tap

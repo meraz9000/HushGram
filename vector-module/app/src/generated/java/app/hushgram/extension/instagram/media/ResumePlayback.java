@@ -262,18 +262,18 @@ public final class ResumePlayback {
     // ------------------------------------------------------------------ what the patch fills in
 
     /** Filled in by the patch: IgVideoPlayerImpl's position. Only a player may be passed. */
-    public static int position(Object player) { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(63, player); }
+    public static int position(Object player) { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(53, player); }
 
     /** Filled in by the patch: IgVideoPlayerImpl's length of its video. Only a player may be passed. */
-    public static int duration(Object player) { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(61, player); }
+    public static int duration(Object player) { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(51, player); }
 
     /** Filled in by the patch: the IgVideoSource of the player's video, or null. Only a player may be passed. */
     @Nullable
-    public static Object videoSource(Object player) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(70, player); }
+    public static Object videoSource(Object player) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(60, player); }
 
     /** Filled in by the patch: the UserSession [player] was made for, or null. Only a player may be passed. */
     @Nullable
-    public static Object playerSession(Object player) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(62, player); }
+    public static Object playerSession(Object player) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(52, player); }
 
     /**
      * The user ID of the account [session] belongs to, or null when there's no session or its
@@ -290,34 +290,34 @@ public final class ResumePlayback {
 
     /** Filled in by the patch: the media id an IgVideoSource plays. */
     @Nullable
-    public static String videoId(Object source) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(69, source); }
+    public static String videoId(Object source) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(59, source); }
 
     /** Filled in by the patch: an IgVideoSource's ProductType. */
     @Nullable
-    public static Object productType(Object source) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(64, source); }
+    public static Object productType(Object source) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(54, source); }
 
     /** Filled in by the patch: whether an IgVideoSource is sponsored. */
-    public static boolean sponsored(Object source) { return com.pixelroot.hushgram.runtime.StubBridge.invokeBoolean(68, source); }
+    public static boolean sponsored(Object source) { return com.pixelroot.hushgram.runtime.StubBridge.invokeBoolean(58, source); }
 
     /**
      * Filled in by the patch: IgVideoPlayerImpl's seek to [positionMs], handed the seek's two flags
      * as they are, since the stub has no register of its own to set them in. The resume passes false
      * for both, as Instagram's own plain seek does. True once it's called it.
      */
-    public static boolean seekPlayer(Object player, int positionMs, boolean pauseFirst, boolean flag) { return com.pixelroot.hushgram.runtime.StubBridge.invokeBoolean(65, player, positionMs, pauseFirst, flag); }
+    public static boolean seekPlayer(Object player, int positionMs, boolean pauseFirst, boolean flag) { return com.pixelroot.hushgram.runtime.StubBridge.invokeBoolean(55, player, positionMs, pauseFirst, flag); }
 
     /**
      * Filled in by the patch: the user ID of [session], a UserSession, or null. Only a session may
      * be passed. The ID goes no further than {@link ResumePoints#owner}, which hashes it.
      */
     @Nullable
-    public static String sessionUserId(Object session) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(67, session); }
+    public static String sessionUserId(Object session) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(57, session); }
 
     /**
      * Filled in by the patch: whether [session], a UserSession, ends because its account signed out
      * or was removed from the phone, rather than because another account was switched to.
      */
-    public static boolean sessionLoggedOut(Object session) { return com.pixelroot.hushgram.runtime.StubBridge.invokeBoolean(66, session); }
+    public static boolean sessionLoggedOut(Object session) { return com.pixelroot.hushgram.runtime.StubBridge.invokeBoolean(56, session); }
 
     /** What this class reads from a UserSession. {@link #SESSION_STUBS} is the patch's; tests stand in. */
     interface Session {

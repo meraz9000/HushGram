@@ -76,7 +76,7 @@ internal const val FEED_PREVIEW = "FEED_PREVIEW"
 /** The reason the feed video controller plays a video with when a tap asks for it. */
 internal const val FEED_START_REASON = "start"
 
-private const val MEDIA = "Lcom/instagram/feed/media/Media;"
+private const val MEDIA = "LX/06oj;"
 private const val VIEW = "Landroid/view/View;"
 private const val OBJECT = "Ljava/lang/Object;"
 private const val STRING = "Ljava/lang/String;"

@@ -15,5 +15,5 @@ public final class RoundedTargets {
     }
 
     /** The media frame that holder keeps, the view a post's picture or video sits in. The patch writes the body. Answers an Object. */
-    public static Object frame(Object holder) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(71, holder); }
+    public static Object frame(Object holder) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(61, holder); }
 }

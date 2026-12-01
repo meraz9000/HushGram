@@ -781,10 +781,10 @@ public final class FullScreenBars {
     // ------------------------------------------------------------------ what the patch fills in
 
     /** Filled in by the patch: stores [height] where Instagram's listener keeps the status bar's height. */
-    public static void keepStatusBarHeight(int height) { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(38, height); }
+    public static void keepStatusBarHeight(int height) { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(35, height); }
 
     /** Filled in by the patch: stores [height] where Instagram's listener keeps the navigation bar's height. */
-    public static void keepNavBarHeight(int height) { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(37, height); }
+    public static void keepNavBarHeight(int height) { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(34, height); }
 
     /** Filled in by the patch: tells [listener], one of Instagram's bar heights listeners, a pair of heights. */
     public static void tellHeights(Object listener, int status, int nav) {

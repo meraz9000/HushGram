@@ -278,20 +278,20 @@ public final class StorySeen {
 
     /** Filled in by the patch: a new batch of Instagram's, from its constructor taking nothing. */
     @Nullable
-    public static Object emptyBatch() { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(75); }
+    public static Object emptyBatch() { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(65); }
 
     /** Filled in by the patch: the map of stories [batch] holds, the one sent under "reels". */
     @Nullable
-    public static Map<?, ?> seenStories(Object batch) { return (java.util.Map) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(76, batch); }
+    public static Map<?, ?> seenStories(Object batch) { return (java.util.Map) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(66, batch); }
 
     /** Filled in by the patch: hands [batch] to Instagram's send for [session]'s account. */
-    public static void send(Object session, Object batch) { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(77, session, batch); }
+    public static void send(Object session, Object batch) { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(67, session, batch); }
 
     /** Filled in by the patch: Instagram's user ID for the account [store], the store that sends, is for. */
     @Nullable
-    public static String storeAccount(Object store) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(79, store); }
+    public static String storeAccount(Object store) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(69, store); }
 
     /** Filled in by the patch: Instagram's user ID for [session], the account signed in. */
     @Nullable
-    public static String sessionAccount(Object session) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(78, session); }
+    public static String sessionAccount(Object session) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(68, session); }
 }

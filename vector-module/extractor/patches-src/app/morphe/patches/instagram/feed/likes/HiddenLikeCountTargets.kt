@@ -44,7 +44,7 @@ internal const val TREE_CHILD_STUB = "child"
 internal const val TREE_TEXT_STUB = "text"
 
 /** The post model, a kept name. */
-internal const val POST_MODEL = "Lcom/instagram/feed/media/Media;"
+internal const val POST_MODEL = "LX/06oj;"
 
 /**
  * The post's fields the patch goes by. Instagram's data trees key a field by its name's hash, and

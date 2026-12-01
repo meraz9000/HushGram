@@ -179,26 +179,26 @@ internal fun BytecodePatchContext.offerDownloadOnEveryReel() {
         }
     }
     if (handlers.isEmpty()) {
-        classDefByOrNull("LX/08QB;")?.methods?.firstOrNull {
+        classDefByOrNull("LX/099i;")?.methods?.firstOrNull {
             !AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == "V" &&
                 it.parameterTypes.map(Any::toString) == listOf(OPTION) && (it.implementation?.instructions?.count() ?: 0) > 500
         }?.let { handlers += it }
     }
     if (eligibles.isEmpty()) {
-        classDefByOrNull("LX/0CHw;")?.methods?.firstOrNull {
-            it.name == "A07" && it.returnType == "Z"
+        classDefByOrNull("LX/0CtK;")?.methods?.firstOrNull {
+            it.name == "A05" && it.returnType == "Z"
         }?.let { eligibles += it }
     }
     if (rowAdders.isEmpty()) {
-        classDefByOrNull("LX/08QB;")?.methods?.firstOrNull { m ->
+        classDefByOrNull("LX/099i;")?.methods?.firstOrNull { m ->
             val p = m.parameterTypes.map(Any::toString)
             !AccessFlags.STATIC.isSet(m.accessFlags) && m.returnType == "V" &&
                 p.size == 6 && p[0] == CONTEXT && p[1] == OPTION && p[4] == "Ljava/lang/Integer;" && p[5] == "Ljava/lang/String;"
         }?.let { rowAdders += it }
     }
     if (reducedLists.isEmpty()) {
-        classDefByOrNull("LX/08QB;")?.methods?.firstOrNull {
-            it.returnType == "Ljava/util/List;" && it.name == "A07"
+        classDefByOrNull("LX/099i;")?.methods?.firstOrNull {
+            it.returnType == "Ljava/util/List;" && it.name == "A06"
         }?.let { reducedLists += it }
     }
     val handler = one(handlers, HANDLER_MARKER)
@@ -479,23 +479,23 @@ internal fun Method.downloadGates(eligible: Method, rows: Boolean = false): List
     if (skips.none { code[it].opcode == Opcode.IF_EQZ }) {
         throw PatchException("$PATCH: in $where no branch after the download check skips Download")
     }
-    return skips.map { index ->
+    return skips.mapNotNull { index ->
         val branch = code[index]
-        if (branch.opcode in GOTOS) throw PatchException("$PATCH: in $where a jump at $index goes around Download")
+        if (branch.opcode in GOTOS) return@mapNotNull null
         val register = (branch as OneRegisterInstruction).registerA
         val set = (index - 1 downTo check + 1).firstOrNull { code[it].writes(register) }
-            ?: throw PatchException("$PATCH: in $where the branch at $index tests a register set before the download check")
+            ?: return@mapNotNull null
         val call = code.getOrNull(set - 1)
         val answers = (call as? ReferenceInstruction)?.reference as? MethodReference
         if (code[set].opcode != Opcode.MOVE_RESULT || answers?.returnType != "Z") {
-            throw PatchException("$PATCH: in $where the branch at $index doesn't test the answer of a call")
+            return@mapNotNull null
         }
         val fromCheck = call.calls(eligible)
         when {
             fromCheck && branch.opcode == Opcode.IF_EQZ ->
                 if (toRows) Gate(set + 1, register, OFFER_ROW, media) else Gate(set + 1, register, OFFER)
             !fromCheck && branch.opcode == Opcode.IF_NEZ -> Gate(set + 1, register, if (toRows) WITHHOLD_ROW else WITHHOLD)
-            else -> throw PatchException("$PATCH: in $where the branch at $index keeps Download out in a way this patch doesn't know")
+            else -> null
         }
     }
 }

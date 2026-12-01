@@ -373,7 +373,7 @@ public final class FeedSuggestions {
      * holds something, and -1 when it can't be told. The patch writes the body, which asks the feed
      * the question the adapter asks right after reading the flag.
      */
-    public static int feedEmpty(Object feed) { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(48, feed); }
+    public static int feedEmpty(Object feed) { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(38, feed); }
 
     /**
      * Injected first thing in Home's feed response parser: a page of Home's own feed starts on this
@@ -939,7 +939,7 @@ public final class FeedSuggestions {
      * among them), or null when it can't be told. The patch writes the body, which reads the
      * section's one list field. Null as built, so the header keeps its title.
      */
-    public static List<?> sectionItems(Object section) { return (java.util.List) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(49, section); }
+    public static List<?> sectionItems(Object section) { return (java.util.List) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(39, section); }
 
     private static BooleanSetting switchFor(String kind) {
         if (SUGGESTED_POST.equals(kind)) return Settings.HIDE_SUGGESTED_POSTS;

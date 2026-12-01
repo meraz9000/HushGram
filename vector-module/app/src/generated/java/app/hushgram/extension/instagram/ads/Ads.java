@@ -121,5 +121,5 @@ public final class Ads {
      * it hasn't or the item carries no post. The patch writes the body, which reads the item's post
      * field and the post's ad details. 0 as built.
      */
-    public static int sponsored(Object item) { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(44, item); }
+    public static int sponsored(Object item) { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(37, item); }
 }

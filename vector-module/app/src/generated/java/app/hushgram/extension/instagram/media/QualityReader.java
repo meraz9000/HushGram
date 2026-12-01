@@ -24,19 +24,19 @@ final class QualityReader {
      * setter leaves, or null while it chooses by bandwidth. Only an evaluator may be passed.
      */
     @Nullable
-    static String customTrack(Object evaluator) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(33, evaluator); }
+    static String customTrack(Object evaluator) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(30, evaluator); }
 
     /** Filled in by the patch: the tracks the evaluator chooses among, or null before it has them. Only an evaluator may be passed. */
     @Nullable
-    static Object[] trackFormats(Object evaluator) { return (java.lang.Object[]) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(36, evaluator); }
+    static Object[] trackFormats(Object evaluator) { return (java.lang.Object[]) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(33, evaluator); }
 
     /** Filled in by the patch: a track's quality label, read as the custom-quality setter reads it. Only a track may be passed. */
     @Nullable
-    static String formatLabel(Object format) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(34, format); }
+    static String formatLabel(Object format) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(31, format); }
 
     /**
      * Filled in by the patch: hands [label] to the evaluator's own custom-quality setter, which keeps
      * to the track with that label from then on, or to none. Only an evaluator may be passed.
      */
-    static void setCustomQuality(Object evaluator, @Nullable String label) { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(35, evaluator, label); }
+    static void setCustomQuality(Object evaluator, @Nullable String label) { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(32, evaluator, label); }
 }
