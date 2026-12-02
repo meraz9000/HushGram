@@ -396,7 +396,7 @@ public final class GlassTabBar {
     }
 
     private static boolean findSurfaces(View view, java.util.Set<View> into, int depth) {
-        if (view instanceof android.view.SurfaceView) {
+        if (view instanceof android.view.SurfaceView || view instanceof android.view.TextureView) {
             into.add(view);
             return true;
         }
@@ -459,7 +459,8 @@ public final class GlassTabBar {
     /** {@link #drawLeavingOutSurfaces}, leaving out the views in [skipped] too ({@link #leaveOut}). */
     static void drawLeavingOutSurfaces(Canvas canvas, View view, java.util.Set<View> paths, java.util.Set<View> skipped,
             int depth) {
-        if (view.getVisibility() != View.VISIBLE || view.getAlpha() <= 0f || view instanceof android.view.SurfaceView
+        if (view.getVisibility() != View.VISIBLE || view.getAlpha() <= 0f
+                || view instanceof android.view.SurfaceView || view instanceof android.view.TextureView
                 || skipped.contains(view)) return;
         int saved = canvas.save();
         canvas.translate(view.getLeft(), view.getTop());
@@ -2465,11 +2466,16 @@ public final class GlassTabBar {
                         boolean found = surfacePaths(parent, barIndex, leftOut);
                         if (found && !hadSurfaces) HookStatus.counted(FamilyNames.GLASS_TAB_BAR, COUNT_VIDEO_LEFT_OUT);
                         hadSurfaces = found;
-                        // A Reels viewer stops above a floating pill and is left out, so the glass never
+                        // A Reels viewer is left out whether floating or docked, so the glass never
                         // draws the reel's video a second time (#222).
                         skipped.clear();
-                        for (View viewer : viewers) {
-                            if (viewer != null) leaveOut(viewer, parent, leftOut, skipped);
+                        if (!viewers.isEmpty()) {
+                            for (View viewer : viewers) {
+                                if (viewer != null) leaveOut(viewer, parent, leftOut, skipped);
+                            }
+                        } else {
+                            View reelsRoot = find(parent, REELS_ROOT);
+                            if (reelsRoot != null) leaveOut(reelsRoot, parent, leftOut, skipped);
                         }
                         for (int i = 0; i < barIndex; i++) {
                             View sibling = parent.getChildAt(i);
