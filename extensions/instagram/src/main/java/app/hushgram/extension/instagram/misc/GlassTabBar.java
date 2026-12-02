@@ -1168,6 +1168,7 @@ public final class GlassTabBar {
         /** Whether this slide has had its tick: one tick for a change of tab, however many tabs the capsule crosses. */
         private boolean tickedThisSlide;
         private final boolean floating;
+        private final boolean reelsOnScroll;
         private final PillDrawable pill = new PillDrawable();
         private int base;
         /** How the blur's recordings have gone lately, so one that fails is tried again ({@link BlurTries}, #262). */
@@ -1263,6 +1264,7 @@ public final class GlassTabBar {
             boolean shrinkOnScroll = liquid && !hideOnScroll && !Settings.GLASS_TAB_BAR_KEEP_SIZE.get();
             GlassReelsHide hideOnReels = Settings.GLASS_TAB_BAR_REELS_HIDE.get();
             boolean reelsOnScroll = hideOnReels == GlassReelsHide.ON_SCROLL;
+            this.reelsOnScroll = reelsOnScroll;
             long reelsMillis = hideOnReels != null && hideOnReels.millis > 0 ? hideOnReels.millis : 0L;
             this.scrollHide = hideOnScroll || shrinkOnScroll || reelsOnScroll || reelsMillis > 0
                     ? new GlassScrollHide(bar, () -> !HushgramPause.isPaused(), hideOnScroll || shrinkOnScroll,
@@ -1727,10 +1729,14 @@ public final class GlassTabBar {
                 }
                 if (content instanceof ViewGroup) keepScreensAboveTheBar((ViewGroup) content, params);
                 if (floating) {
-                    keepReelsAboveTheSlot(parent, now);
-                    if (reelsLookedAt == now && (scrollHide == null || (!scrollHide.isFingerDown() && !scrollHide.isOffScreen()))) {
-                        raiseReels(parent.getContext());
-                        keepTheStripOnTheReel(parent);
+                    if (reelsOnScroll) {
+                        trackReelsViewers(parent, now);
+                    } else {
+                        keepReelsAboveTheSlot(parent, now);
+                        if (reelsLookedAt == now && (scrollHide == null || (!scrollHide.isFingerDown() && !scrollHide.isOffScreen()))) {
+                            raiseReels(parent.getContext());
+                            keepTheStripOnTheReel(parent);
+                        }
                     }
                 }
             }
@@ -1747,6 +1753,19 @@ public final class GlassTabBar {
          * {@link #REELS_LOOK_MS}, and at once when the margin they want changes, so a viewer is never left
          * a frame at a size Instagram's own layout just gave it.
          */
+        /**
+         * Read-only tracking of Reels viewers when Reels uses scroll-hide under a floating pill:
+         * populates {@link #viewers} so blur recording skips Reels without mutating any Reels
+         * layout margins (avoiding layout fights with Instagram's Reels pager).
+         */
+        private void trackReelsViewers(View holder, long now) {
+            if (now - reelsLookedAt < REELS_LOOK_MS) return;
+            reelsLookedAt = now;
+            viewers.clear();
+            View reelsRoot = find(holder, REELS_ROOT);
+            if (reelsRoot != null && reelsRoot != bar) viewers.add(reelsRoot);
+        }
+
         private void keepReelsAboveTheSlot(View holder, long now) {
             if (originalBarHeight <= 0) return;
             int wanted = reelsMargin(barHeightPx(height, originalBarHeight, density) + lift);
