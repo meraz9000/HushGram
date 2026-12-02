@@ -1281,6 +1281,9 @@ public final class GlassTabBar {
                     + " density=" + density + " sdk=" + Build.VERSION.SDK_INT, null);
             if (bar instanceof LinearLayout) ((LinearLayout) bar).setGravity(Gravity.CENTER_VERTICAL);
             bar.setClipChildren(false);
+            if (floating && reelsOnScroll && bar.getTranslationZ() < dp(24)) {
+                bar.setTranslationZ(dp(24));
+            }
             keep();
             bar.setBackground(pill);
             bar.addOnAttachStateChangeListener(this);
@@ -1731,6 +1734,7 @@ public final class GlassTabBar {
                 if (floating) {
                     if (reelsOnScroll) {
                         trackReelsViewers(parent, now);
+                        updateReelsTouchStrip();
                     } else {
                         keepReelsAboveTheSlot(parent, now);
                         if (reelsLookedAt == now && (scrollHide == null || (!scrollHide.isFingerDown() && !scrollHide.isOffScreen()))) {
@@ -1764,6 +1768,23 @@ public final class GlassTabBar {
             viewers.clear();
             View reelsRoot = find(holder, REELS_ROOT);
             if (reelsRoot != null && reelsRoot != bar) viewers.add(reelsRoot);
+            View strip = stripRef == null ? null : stripRef.get();
+            if (strip == null || !strip.isAttachedToWindow()) {
+                strip = find(holder, TOUCH_STRIP);
+                stripRef = strip == null ? null : new WeakReference<>(strip);
+            }
+        }
+
+        /**
+         * Keeps Instagram's Reels bottom touch strip ({@link #TOUCH_STRIP}) out of the way of taps on
+         * the floating pill without calling {@code setLayoutParams()} (using {@code INVISIBLE} so zero
+         * layout passes are triggered). Restores it to {@code VISIBLE} once the pill slides off-screen.
+         */
+        private void updateReelsTouchStrip() {
+            View strip = stripRef == null ? null : stripRef.get();
+            if (strip == null || !strip.isAttachedToWindow()) return;
+            int wantVis = (scrollHide != null && scrollHide.isHidden()) ? View.VISIBLE : View.INVISIBLE;
+            if (strip.getVisibility() != wantVis) strip.setVisibility(wantVis);
         }
 
         private void keepReelsAboveTheSlot(View holder, long now) {
