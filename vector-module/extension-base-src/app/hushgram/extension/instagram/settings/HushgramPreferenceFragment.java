@@ -3325,14 +3325,20 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
 
     /** What the list calls [delay]. */
     static String glassReelsHideLabel(GlassReelsHide delay) {
-        return delay == GlassReelsHide.NEVER ? L10n.t("Never") : L10n.f("After %1$d seconds", delay.millis / 1000);
+        if (delay == GlassReelsHide.NEVER) return L10n.t("Never");
+        if (delay == GlassReelsHide.ON_SCROLL) return L10n.t("As you scroll");
+        return L10n.f("After %1$d seconds", delay.millis / 1000);
     }
 
     /** What [delay] does and how the bar comes back, for the row's summary. */
     static String glassReelsHideSummary(GlassReelsHide delay) {
         if (delay == GlassReelsHide.NEVER) {
-            return L10n.t("Never. Pick a time and the pill slides away once a reel has played that long without a "
-                    + "touch. Restart Instagram after changing it.");
+            return L10n.t("Never. Pick As you scroll to hide it the same way as Home and Search, or a time to slide it "
+                    + "away after a reel plays without a touch. Restart Instagram after changing it.");
+        }
+        if (delay == GlassReelsHide.ON_SCROLL) {
+            return L10n.t("Scrolling down through Reels slides the pill out of the way. Scrolling up, changing tab or "
+                    + "pressing Back brings it back. Restart Instagram after changing it.");
         }
         return L10n.f("On Reels, the pill slides away after %1$d seconds without a touch. Tap the bottom edge of the "
                 + "screen, change tab or press Back to bring it back. Restart Instagram after changing it.",

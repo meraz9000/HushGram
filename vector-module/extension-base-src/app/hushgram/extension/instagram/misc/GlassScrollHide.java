@@ -159,6 +159,8 @@ final class GlassScrollHide {
     private final BooleanSupplier running;
     /** Whether a scroll hides the bar: "Hide the tab bar as you scroll". */
     private final boolean onScroll;
+    /** Whether scrolling on Reels hides (or shrinks) the bar using the same scroll logic as Home/Search. */
+    private final boolean reelsOnScroll;
     /** How long the Reels screen goes untouched before the bar slides away, or 0 for never. */
     private final long reelsMillis;
     private final float density;
@@ -225,9 +227,19 @@ final class GlassScrollHide {
      * @param shrinker what shrinks the bar to a compact row where a scroll would slide it away, or null to slide it
      */
     GlassScrollHide(View bar, BooleanSupplier running, boolean onScroll, long reelsMillis, @Nullable Shrinker shrinker) {
+        this(bar, running, onScroll, false, reelsMillis, shrinker);
+    }
+
+    /**
+     * @param reelsOnScroll whether scrolling down on Reels hides/shrinks the bar the same way as lists
+     * @param shrinker      what shrinks the bar to a compact row where a scroll would slide it away, or null to slide it
+     */
+    GlassScrollHide(View bar, BooleanSupplier running, boolean onScroll, boolean reelsOnScroll, long reelsMillis,
+                    @Nullable Shrinker shrinker) {
         this.bar = bar;
         this.running = running;
         this.onScroll = onScroll;
+        this.reelsOnScroll = reelsOnScroll;
         this.reelsMillis = Math.max(0L, reelsMillis);
         this.shrinker = shrinker;
         this.density = bar.getResources().getDisplayMetrics().density;
@@ -352,7 +364,7 @@ final class GlassScrollHide {
                     slideBack(COUNT_TAPPED_BACK);
                     return;
                 }
-                if (!onScroll || !bar.isAttachedToWindow() || onBar(event)) {
+                if ((!onScroll && !reelsOnScroll) || !bar.isAttachedToWindow() || onBar(event)) {
                     drag.cancel();
                     return;
                 }
@@ -507,9 +519,23 @@ final class GlassScrollHide {
     private void hideIfScrolled() {
         if (hidden || refused || !bar.isAttachedToWindow()) return;
         View list = scroller == null ? null : scroller.get();
+        if (list == null || !list.isShown()) return;
+        if (inReels(list)) {
+            if (!reelsOnScroll) {
+                refused = true;
+                return;
+            }
+            if (!list.canScrollVertically(-1) && !list.canScrollVertically(1)) return;
+            slideAway(scroller, false, COUNT_HID);
+            return;
+        }
+        if (!onScroll) {
+            refused = true;
+            return;
+        }
         // A list still at its top has not been scrolled down, however far a finger has gone.
-        if (list == null || !list.isShown() || !list.canScrollVertically(-1)) return;
-        if (inReels(list) || fullScreenVideo()) {
+        if (!list.canScrollVertically(-1)) return;
+        if (fullScreenVideo()) {
             refused = true;
             return;
         }
@@ -591,7 +617,8 @@ final class GlassScrollHide {
             View list = guard == null ? null : guard.get();
             boolean fine = running.getAsBoolean() && bar.isAttachedToWindow() && list != null
                     && (byReels ? reelsShowing(list)
-                    : list.isAttachedToWindow() && list.isShown() && list.canScrollVertically(-1));
+                    : list.isAttachedToWindow() && list.isShown()
+                    && (list.canScrollVertically(-1) || (reelsOnScroll && inReels(list))));
             if (fine) {
                 bar.postDelayed(watch, WATCH_MS);
                 return;

@@ -1249,10 +1249,11 @@ public final class GlassTabBar {
             // or the pill is to keep its full size (#256).
             boolean shrinkOnScroll = liquid && !hideOnScroll && !Settings.GLASS_TAB_BAR_KEEP_SIZE.get();
             GlassReelsHide hideOnReels = Settings.GLASS_TAB_BAR_REELS_HIDE.get();
-            long reelsMillis = hideOnReels == null ? 0L : hideOnReels.millis;
-            this.scrollHide = hideOnScroll || shrinkOnScroll || reelsMillis > 0
-                    ? new GlassScrollHide(bar, () -> !HushgramPause.isPaused(), hideOnScroll || shrinkOnScroll, reelsMillis,
-                            shrinkOnScroll ? this : null) : null;
+            boolean reelsOnScroll = hideOnReels == GlassReelsHide.ON_SCROLL;
+            long reelsMillis = hideOnReels != null && hideOnReels.millis > 0 ? hideOnReels.millis : 0L;
+            this.scrollHide = hideOnScroll || shrinkOnScroll || reelsOnScroll || reelsMillis > 0
+                    ? new GlassScrollHide(bar, () -> !HushgramPause.isPaused(), hideOnScroll || shrinkOnScroll,
+                            reelsOnScroll, reelsMillis, shrinkOnScroll ? this : null) : null;
             this.slide = Settings.GLASS_TAB_BAR_SLIDE.get()
                     ? new GlassTabSlide(bar, this, () -> !HushgramPause.isPaused()) : null;
             this.base = baseColor(bar.getBackground());

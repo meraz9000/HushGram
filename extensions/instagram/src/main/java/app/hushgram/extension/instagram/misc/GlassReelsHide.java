@@ -11,6 +11,7 @@ package app.hushgram.extension.instagram.misc;
  */
 public enum GlassReelsHide {
     NEVER(0),
+    ON_SCROLL(-1L),
     TWO_SECONDS(2_000L),
     THREE_SECONDS(3_000L),
     FIVE_SECONDS(5_000L),
