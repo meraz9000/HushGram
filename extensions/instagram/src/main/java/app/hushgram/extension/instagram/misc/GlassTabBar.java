@@ -1728,7 +1728,7 @@ public final class GlassTabBar {
                 if (content instanceof ViewGroup) keepScreensAboveTheBar((ViewGroup) content, params);
                 if (floating) {
                     keepReelsAboveTheSlot(parent, now);
-                    if (scrollHide == null || !scrollHide.isFingerDown()) {
+                    if (reelsLookedAt == now && (scrollHide == null || (!scrollHide.isFingerDown() && !scrollHide.isOffScreen()))) {
                         raiseReels(parent.getContext());
                         keepTheStripOnTheReel(parent);
                     }
@@ -2034,11 +2034,19 @@ public final class GlassTabBar {
          * under it is still kept out. A recording that throws leaves the pill on its plain tint only until
          * one works again ({@link BlurTries}, #262).
          */
+        private boolean reelsVisible() {
+            for (View viewer : viewers) {
+                if (viewer != null && viewer.isAttachedToWindow() && viewer.isShown()) return true;
+            }
+            return false;
+        }
+
         private void recordUnder() {
             if (!blurWanted) return;
+            if (scrollHide != null && scrollHide.isOffScreen()) return;
+            if (reelsVisible()) return;
             try {
-                if (scrollHide == null || !scrollHide.isOffScreen()) pill.recordIfDue();
-                else pill.recordIfSurfaceAppeared();
+                pill.recordIfDue();
             } catch (Throwable failure) {
                 blurFailed("blur", failure);
             }
