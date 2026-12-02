@@ -346,8 +346,20 @@ public final class GlassTabBar {
             }
         }
         if (viewer == null) return false;
+        viewer.getLocationOnScreen(at);
+        int viewerBottom = at[1] + viewer.getHeight();
         View seekBar = scrubber == 0 ? null : shownWithId(viewer, scrubber, scratch, 0);
-        View anchor = seekBar != null ? seekBar : viewer;
+        View anchor = viewer;
+        if (seekBar != null) {
+            seekBar.getLocationOnScreen(at);
+            int seekBottom = at[1] + seekBar.getHeight();
+            // Only anchor to the seek bar when it is settled near the viewer's bottom; during a
+            // Reels scroll/fling the seek bar moves with the paging item and must not trigger
+            // per-frame requestLayout() on the touch strip's parent container.
+            if (Math.abs(viewerBottom - seekBottom) <= viewer.getHeight() / 12) {
+                anchor = seekBar;
+            }
+        }
         anchor.getLocationOnScreen(at);
         int off = bottom - (at[1] + anchor.getHeight());
         if (off == 0 || params.bottomMargin + off < 0) return false;
@@ -1716,8 +1728,10 @@ public final class GlassTabBar {
                 if (content instanceof ViewGroup) keepScreensAboveTheBar((ViewGroup) content, params);
                 if (floating) {
                     keepReelsAboveTheSlot(parent, now);
-                    raiseReels(parent.getContext());
-                    keepTheStripOnTheReel(parent);
+                    if (scrollHide == null || !scrollHide.isFingerDown()) {
+                        raiseReels(parent.getContext());
+                        keepTheStripOnTheReel(parent);
+                    }
                 }
             }
             arrangeTabs();

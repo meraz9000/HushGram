@@ -261,6 +261,11 @@ final class GlassScrollHide {
         return shrunk;
     }
 
+    /** Whether a finger is currently down on the screen (e.g. mid-scroll on Reels). */
+    boolean isFingerDown() {
+        return fingerDown;
+    }
+
     private float travel() {
         return Math.max(bar.getHeight(), 48 * density) + 8 * density;
     }
