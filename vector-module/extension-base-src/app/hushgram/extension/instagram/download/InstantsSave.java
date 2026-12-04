@@ -355,7 +355,10 @@ public final class InstantsSave {
                 function.getClassLoader(),
                 new Class<?>[] {function},
                 (proxy, method, arguments) -> {
-                    if ("invoke".equals(method.getName())) {
+                    boolean isLongPressStart = "invoke".equals(method.getName())
+                        && arguments != null && arguments.length == 1
+                        && Boolean.TRUE.equals(arguments[0]);
+                    if (isLongPressStart) {
                         boolean saved = saveCurrent(Utils.getActivity(), null);
                         if (saved && InstantsSeen.seenAndAdvance()) {
                             // The save marked this instant seen and moved past it. Instagram's
