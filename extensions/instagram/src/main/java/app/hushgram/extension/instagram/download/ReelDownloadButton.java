@@ -125,9 +125,46 @@ public final class ReelDownloadButton {
 
         @Override public Object icon(Drawable drawable, CharSequence description, Function1<Object, Object> click, long size,
                                      long margin) {
-            return lithoIcon(drawable, description, click, size, margin);
+            return lithoIcon(drawable, description, wrapClick(click), size, margin);
         }
     };
+
+    /**
+     * Bridges a module-classloader {@link Function1} into Instagram's own {@code Function1}
+     * interface so Litho's tap style accepts it without a cross-classloader ClassCastException.
+     */
+    private static Object wrapClick(Function1<Object, Object> click) {
+        try {
+            Context context = Utils.getContext();
+            ClassLoader appLoader = context != null ? context.getClassLoader() : null;
+            if (appLoader == null) return click;
+            Class<?> appFn1 = Class.forName("kotlin.jvm.functions.Function1", false, appLoader);
+            if (appFn1.isInstance(click)) return click;
+            Object appUnit;
+            try {
+                Class<?> unitCls = Class.forName("kotlin.Unit", false, appLoader);
+                appUnit = unitCls.getField("INSTANCE").get(null);
+            } catch (Throwable ignored) {
+                appUnit = null;
+            }
+            final Object unitResult = appUnit;
+            return java.lang.reflect.Proxy.newProxyInstance(
+                    appLoader,
+                    new Class<?>[] {appFn1},
+                    (proxy, method, args) -> {
+                        if ("invoke".equals(method.getName()) && args != null && args.length == 1) {
+                            Object r = click.invoke(args[0]);
+                            return r == null ? unitResult : r;
+                        }
+                        if ("toString".equals(method.getName())) return "HushGramClickProxy";
+                        if ("hashCode".equals(method.getName())) return System.identityHashCode(proxy);
+                        if ("equals".equals(method.getName())) return args != null && args.length == 1 && proxy == args[0];
+                        return null;
+                    });
+        } catch (Throwable ignored) {
+            return click;
+        }
+    }
 
     /** What a tap saves, and what shows the choice a photo with music gets. Replaced by tests. */
     interface Actions {

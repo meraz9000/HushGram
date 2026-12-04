@@ -125,9 +125,46 @@ public final class ReelDownloadButton {
 
         @Override public Object icon(Drawable drawable, CharSequence description, Function1<Object, Object> click, long size,
                                      long margin) {
-            return lithoIcon(drawable, description, click, size, margin);
+            return lithoIcon(drawable, description, wrapClick(click), size, margin);
         }
     };
+
+    /**
+     * Bridges a module-classloader {@link Function1} into Instagram's own {@code Function1}
+     * interface so Litho's tap style accepts it without a cross-classloader ClassCastException.
+     */
+    private static Object wrapClick(Function1<Object, Object> click) {
+        try {
+            Context context = Utils.getContext();
+            ClassLoader appLoader = context != null ? context.getClassLoader() : null;
+            if (appLoader == null) return click;
+            Class<?> appFn1 = Class.forName("kotlin.jvm.functions.Function1", false, appLoader);
+            if (appFn1.isInstance(click)) return click;
+            Object appUnit;
+            try {
+                Class<?> unitCls = Class.forName("kotlin.Unit", false, appLoader);
+                appUnit = unitCls.getField("INSTANCE").get(null);
+            } catch (Throwable ignored) {
+                appUnit = null;
+            }
+            final Object unitResult = appUnit;
+            return java.lang.reflect.Proxy.newProxyInstance(
+                    appLoader,
+                    new Class<?>[] {appFn1},
+                    (proxy, method, args) -> {
+                        if ("invoke".equals(method.getName()) && args != null && args.length == 1) {
+                            Object r = click.invoke(args[0]);
+                            return r == null ? unitResult : r;
+                        }
+                        if ("toString".equals(method.getName())) return "HushGramClickProxy";
+                        if ("hashCode".equals(method.getName())) return System.identityHashCode(proxy);
+                        if ("equals".equals(method.getName())) return args != null && args.length == 1 && proxy == args[0];
+                        return null;
+                    });
+        } catch (Throwable ignored) {
+            return click;
+        }
+    }
 
     /** What a tap saves, and what shows the choice a photo with music gets. Replaced by tests. */
     interface Actions {
@@ -172,31 +209,23 @@ public final class ReelDownloadButton {
     };
 
     /** The reel's item the column's state holds. The patch replaces this body. */
-    public static Object reelItem(Object column) {
-        return null;
-    }
+    public static Object reelItem(Object column) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(34, column); }
 
     /** The Media a reel's item holds. The patch replaces this body. */
-    public static Object itemMedia(Object item) {
-        return null;
-    }
+    public static Object itemMedia(Object item) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(35, item); }
 
     /**
      * The dimension resource More's builder gives More as its top margin for [column], or 0 while
      * the share count shows and More takes none. The patch replaces this body.
      */
-    public static int moreTop(Object column) {
-        return 0;
-    }
+    public static int moreTop(Object column) { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(36, column); }
 
     /**
      * An icon component showing [drawable], [size] wide and tall with [margin] under it as Save has,
      * centered in the column, described as [description], and running [click] on a tap. The patch
      * replaces this body.
      */
-    public static Object lithoIcon(Object drawable, CharSequence description, Object click, long size, long margin) {
-        return null;
-    }
+    public static Object lithoIcon(Object drawable, CharSequence description, Object click, long size, long margin) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(37, drawable, description, click, size, margin); }
 
     /** Whether the column gets the icon at all: the switch and Download on reels. Paused answers no. Never throws. */
     public static boolean on() {

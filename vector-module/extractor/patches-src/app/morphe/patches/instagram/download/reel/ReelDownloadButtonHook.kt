@@ -186,13 +186,110 @@ internal fun BytecodePatchContext.findReelButtonSite(): ReelButtonSite {
     }
     fun one(name: String): Method = found.getValue(name).distinctBy { "${it.definingClass}->${it.name}${it.types()}" }.singleOrNull()
         ?: refuse("expected one method holding the $name marker, found ${found.getValue(name).size}")
-    val render = one(COLUMN_MARKER)
-    val save = one(SAVE_MARKER)
-    val count = one(SAVE_COUNT_MARKER)
-    val tint = one(TINT_MARKER)
-    val saveIcon = one(SAVE_ICON_MARKER)
-    val share = one(SHARE_MARKER)
-    val more = one(MORE_MARKER)
+    val render: Method
+    val save: Method
+    val count: Method
+    val tint: Method
+    val saveIcon: Method
+    val share: Method
+    val more: Method
+    if (found.getValue(COLUMN_MARKER).isNotEmpty()) {
+        render = one(COLUMN_MARKER)
+        save = one(SAVE_MARKER)
+        count = one(SAVE_COUNT_MARKER)
+        tint = one(TINT_MARKER)
+        saveIcon = one(SAVE_ICON_MARKER)
+        share = one(SHARE_MARKER)
+        more = one(MORE_MARKER)
+    } else {
+        // Instagram 458+/459+ strips Systrace marker strings from release builds; resolve by structure.
+        val countHits = mutableListOf<Method>()
+        classDefForEach { cd ->
+            cd.methods.forEach { m ->
+                if (!AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    m.parameterTypes.size == 3 &&
+                    m.parameterTypes[0].toString().startsWith("L") &&
+                    m.parameterTypes[1].toString() == "J" &&
+                    m.parameterTypes[2].toString() == "J" &&
+                    m.returnType.startsWith("L") &&
+                    m.implementation?.instructions?.any {
+                        ((it as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.StringReference)
+                            ?.string == "save_count"
+                    } == true
+                ) {
+                    countHits += m
+                }
+            }
+        }
+        count = countHits.singleOrNull()
+            ?: refuse("structural fallback: expected one save_count builder, found ${countHits.size}")
+        val colDef = classDefBy(count.definingClass)
+        val scopeType = count.parameterTypes[0].toString()
+        tint = colDef.methods.singleOrNull { m ->
+            !AccessFlags.STATIC.isSet(m.accessFlags) &&
+                m.types() == listOf(scopeType) &&
+                m.returnType == COLOR_FILTER
+        } ?: refuse("structural fallback: expected one ColorFilter tint method on ${colDef.type}")
+        render = colDef.methods.singleOrNull { m ->
+            !AccessFlags.STATIC.isSet(m.accessFlags) &&
+                m.parameterTypes.size == 1 &&
+                m.parameterTypes[0].toString().startsWith("L") &&
+                m.returnType.startsWith("L") &&
+                m.implementation?.instructions?.any { it.calls(count) } == true
+        } ?: refuse("structural fallback: expected one render method calling save_count on ${colDef.type}")
+        val renderCode = render.implementation?.instructions?.toList()
+            ?: refuse("structural fallback: ${colDef.type}->${render.name} has no body")
+        val saveRefs = renderCode.indices.mapNotNull { idx ->
+            if (!renderCode[idx].calls(count)) return@mapNotNull null
+            renderCode.getOrNull(idx - 3)?.called()?.takeIf {
+                it.definingClass == colDef.type && it.types() == count.types()
+            }
+        }.distinctBy { it.toString() }
+        val saveRef = saveRefs.singleOrNull()
+            ?: refuse("structural fallback: expected one Save builder before save_count, found ${saveRefs.size}")
+        save = colDef.methods.single {
+            it.name == saveRef.name && it.types() == saveRef.types() && it.returnType == saveRef.returnType
+        }
+        val saveCompDef = classDefByOrNull(save.returnType)
+            ?: refuse("structural fallback: Save component ${save.returnType} is missing")
+        saveIcon = saveCompDef.methods.singleOrNull { m ->
+            !AccessFlags.STATIC.isSet(m.accessFlags) &&
+                m.parameterTypes.size == 1 &&
+                m.returnType.startsWith("L") &&
+                m.implementation?.instructions?.any { ins ->
+                    ins.called()?.let {
+                        it.name == "<init>" && it.types().size == 7 &&
+                            it.types()[0] == COLOR_STATE_LIST && it.types()[1] == DRAWABLE && it.types()[2] == SCALE_TYPE
+                    } == true
+                } == true
+        } ?: refuse("structural fallback: expected one icon render on ${save.returnType}")
+        val moreWrapper = colDef.methods.singleOrNull { m ->
+            m != render &&
+                m.implementation?.instructions?.any {
+                    ((it as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.StringReference)
+                        ?.string == "clips_ufi_more_button_component"
+                } == true
+        } ?: refuse("structural fallback: expected one More button method on ${colDef.type}")
+        more = if (moreWrapper.implementation?.instructions?.any { it.called()?.toString() == DOUBLE_BITS } == true) {
+            moreWrapper
+        } else {
+            val helperRefs = moreWrapper.implementation?.instructions?.mapNotNull { ins ->
+                ins.called()?.takeIf { it.definingClass == colDef.type }
+            }?.distinctBy { it.toString() }.orEmpty()
+            helperRefs.mapNotNull { ref ->
+                colDef.methods.singleOrNull {
+                    it.name == ref.name && it.types() == ref.types() && it.returnType == ref.returnType &&
+                        it.implementation?.instructions?.any { ins -> ins.called()?.toString() == DOUBLE_BITS } == true
+                }
+            }.singleOrNull() ?: refuse("structural fallback: expected one More top-margin builder called by ${moreWrapper.name}")
+        }
+        share = colDef.methods.singleOrNull { m ->
+            !AccessFlags.STATIC.isSet(m.accessFlags) &&
+                m.parameterTypes.firstOrNull()?.toString() == "Landroid/animation/Animator;" &&
+                m.parameterTypes.size >= 5 &&
+                m.returnType.startsWith("L")
+        } ?: refuse("structural fallback: expected one Share builder taking Animator on ${colDef.type}")
+    }
     val column = render.definingClass
     val columnClass = classDefBy(column)
     if (!AccessFlags.PUBLIC.isSet(columnClass.accessFlags)) refuse("the column $column isn't public")
@@ -283,7 +380,7 @@ internal fun BytecodePatchContext.findReelButtonSite(): ReelButtonSite {
         ReelSaveSite(at, first, list, window, aboveMore(at))
     }.sortedByDescending { it.at }
 
-    val icon = saveIconStyles(saveIcon, addType)
+    val icon = saveIconStyles(saveIcon, addType, more)
     val top = moreTop(more, state, icon)
     if (classDefByOrNull(REEL_BUTTON_TYPE) == null) refuse("$REEL_BUTTON_TYPE is missing")
     return ReelButtonSite(
@@ -448,7 +545,7 @@ private class IconStyles(
  * one taking an int (the id), the first is the tap. The icon has to reach [addType], what the
  * column's add takes, and everything the extension calls has to be public.
  */
-private fun BytecodePatchContext.saveIconStyles(saveIcon: Method, addType: String): IconStyles {
+private fun BytecodePatchContext.saveIconStyles(saveIcon: Method, addType: String, more: Method): IconStyles {
     val where = "${saveIcon.definingClass}->${saveIcon.name}"
     val code = saveIcon.implementation?.instructions?.toList() ?: refuse("$where has no body")
     val images = code.mapNotNull { instruction ->
@@ -492,16 +589,73 @@ private fun BytecodePatchContext.saveIconStyles(saveIcon: Method, addType: Strin
     val sizes = distinct { it.types() == listOf(style, "J") }
     if (sizes.size != 2) refuse("expected a width and a height style in $where, found ${sizes.size}")
     val margins = distinct { it.types().size >= 3 && it.types().drop(1).toSet().size == 1 && it.types()[1] != style && it.types()[1].startsWith("L") }
-    val margin = margins.singleOrNull() ?: refuse("expected one margin style in $where, found ${margins.size}")
-    val dimen = margin.types()[1]
-    val slots = margin.types().size - 1
-    if (slots > 13) refuse("$margin takes $slots dimensions, more than the icon bridge has registers for")
-    val marginCalls = styled.filter { it.second.toString() == margin.toString() }.map { it.first }
-    val slot = marginCalls.map { at ->
-        val call = code[at] as? RegisterRangeInstruction ?: refuse("$where hands its margin over without a range")
-        val set = (1..slots).filter { !holdsNull(code, at, call.startRegister + it) }
-        set.singleOrNull() ?: refuse("$where sets ${set.size} of Save's margin dimensions, not one")
-    }.distinct().singleOrNull() ?: refuse("$where sets Save's margin in more than one way")
+    val margin: MethodReference
+    val dimen: String
+    val slots: Int
+    val slot: Int
+    if (margins.size == 1) {
+        margin = margins.single()
+        dimen = margin.types()[1]
+        slots = margin.types().size - 1
+        if (slots > 13) refuse("$margin takes $slots dimensions, more than the icon bridge has registers for")
+        val marginCalls = styled.filter { it.second.toString() == margin.toString() }.map { it.first }
+        slot = marginCalls.map { at ->
+            val call = code[at] as? RegisterRangeInstruction ?: refuse("$where hands its margin over without a range")
+            val set = (1..slots).filter { !holdsNull(code, at, call.startRegister + it) }
+            set.singleOrNull() ?: refuse("$where sets ${set.size} of Save's margin dimensions, not one")
+        }.distinct().singleOrNull() ?: refuse("$where sets Save's margin in more than one way")
+    } else if (margins.isEmpty()) {
+        // R8 inlined Save's single bottom-margin call into `sget-object edge; new-instance item(edge, J); new-instance style(prev, item)`.
+        // Find the multi-slot margin helper in More's builder and match Save's edge enum field to its slot.
+        val moreCode = more.implementation?.instructions?.toList()
+            ?: refuse("${more.definingClass}->${more.name} has no body")
+        val moreMargins = moreCode.mapNotNull { ins ->
+            val called = ins.called() ?: return@mapNotNull null
+            if (ins.opcode != Opcode.INVOKE_STATIC && ins.opcode != Opcode.INVOKE_STATIC_RANGE) return@mapNotNull null
+            val types = called.types()
+            if (called.returnType != style || types.firstOrNull() != style || types.size < 3) return@mapNotNull null
+            if (types.drop(1).toSet().size != 1 || types[1] == style || !types[1].startsWith("L")) return@mapNotNull null
+            called
+        }.distinctBy { it.toString() }
+        margin = moreMargins.singleOrNull()
+            ?: refuse("expected one margin style in $where or ${more.definingClass}->${more.name}, found ${moreMargins.size}")
+        dimen = margin.types()[1]
+        slots = margin.types().size - 1
+        if (slots > 13) refuse("$margin takes $slots dimensions, more than the icon bridge has registers for")
+        val edgeFields = code.indices.mapNotNull { idx ->
+            val ctor = code[idx].called() ?: return@mapNotNull null
+            if (ctor.name != "<init>" || ctor.types().size != 2 || ctor.types()[1] != "J") return@mapNotNull null
+            val prev = code.getOrNull(idx - 2)?.takeIf { it.opcode == Opcode.SGET_OBJECT }?.field()
+                ?: code.getOrNull(idx - 1)?.takeIf { it.opcode == Opcode.SGET_OBJECT }?.field()
+                ?: return@mapNotNull null
+            if (prev.definingClass == ctor.types()[0]) prev else null
+        }.distinctBy { it.toString() }
+        val bottomEdge = edgeFields.singleOrNull()
+            ?: refuse("expected one inlined bottom-margin edge in $where, found ${edgeFields.size}")
+        val marginMethod = classDefByOrNull(margin.definingClass)?.methods?.singleOrNull {
+            it.name == margin.name && it.types() == margin.types() && it.returnType == margin.returnType
+        } ?: refuse("margin helper $margin is missing")
+        val mImpl = marginMethod.implementation ?: refuse("margin helper $margin has no body")
+        val mCode = mImpl.instructions.toList()
+        val firstParam = mImpl.registerCount - margin.types().size
+        val edgeIdx = mCode.indices.singleOrNull { i ->
+            mCode[i].opcode == Opcode.SGET_OBJECT && mCode[i].field().toString() == bottomEdge.toString()
+        } ?: refuse("margin helper $margin does not reference edge $bottomEdge")
+        // Walk backwards from the edge load to find the nearest `if-eqz pN` (which guards this slot's dimen parameter).
+        val guardedSlot = (edgeIdx - 1 downTo maxOf(0, edgeIdx - 12)).firstNotNullOfOrNull { i ->
+            val ins = mCode[i]
+            if (ins.opcode == Opcode.IF_EQZ) {
+                val reg = (ins as OneRegisterInstruction).registerA
+                val paramIdx = reg - firstParam
+                if (paramIdx in 1..slots) paramIdx else null
+            } else {
+                null
+            }
+        } ?: refuse("could not map edge $bottomEdge to a parameter slot in $margin")
+        slot = guardedSlot
+    } else {
+        refuse("expected one margin style in $where, found ${margins.size}")
+    }
     val dimenClass = classDefByOrNull(dimen) ?: refuse("the dimension $dimen is missing")
     val dimenConstructor = dimenClass.methods.singleOrNull { it.name == "<init>" && it.types() == listOf("J") }
     if (!AccessFlags.PUBLIC.isSet(dimenClass.accessFlags) || dimenConstructor == null || !AccessFlags.PUBLIC.isSet(dimenConstructor.accessFlags)) {
