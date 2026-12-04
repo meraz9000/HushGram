@@ -53,7 +53,7 @@ internal const val FEED_DOUBLE_TAP = "DefaultMediaHolderGestureDetectorDelegateI
 private const val MIN_LIKE_DELEGATES = 3
 
 /** The first two parameters of the feed's double-tap like: the post's view, then the post. */
-private val DOUBLE_TAP_LIKE_STARTS = listOf("Landroid/view/View;", "LX/06oj;")
+private val DOUBLE_TAP_LIKE_STARTS = listOf("Landroid/view/View;", "LX/06oh;")
 
 /**
  * What a comment row's double tap loads. One kind files [FB_COMMENT_DOUBLE_TAP] for a comment that

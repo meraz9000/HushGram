@@ -665,8 +665,8 @@ object VectorExporter {
         val opNames = Opcode.values().map { (it as Enum<*>).name }
         DataOutputStream(BufferedOutputStream(FileOutputStream(outFile))).use { out ->
             out.writeBytes("HGV1")
-            out.writeInt(386412855) // target Instagram versionCode
-            out.writeUTF("458.0.0.0.143")
+            out.writeInt(386413744) // target Instagram versionCode
+            out.writeUTF("458.0.0.0.152")
 
             // Opcode name lookup table
             out.writeInt(opNames.size)
@@ -799,7 +799,7 @@ object VectorExporter {
             "return \"0.0.15-vector-458\";",
         ).replace(
             "return \"Unknown\"; // Value is replaced during patching, independently of the version.",
-            "return \"hg1:vector-458.0.0.0.143\";",
+            "return \"hg1:vector-458.0.0.0.152\";",
         )
         utilsFile.writeText(utilsSrc)
 

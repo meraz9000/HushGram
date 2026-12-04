@@ -196,11 +196,9 @@ internal fun BytecodePatchContext.hookLongPress() {
         for (method in classDef.methods) {
             if (method.name != "<init>" || method.parameterTypes.size !in 6..7) continue
             val types = method.parameterTypes.map(Any::toString)
-            if (types[1] != "Lkotlin/jvm/functions/Function0;" ||
-                types[2] != function1 || types[3] != function1 ||
-                types[4] != "F" || types[5] != "J") {
-                continue
-            }
+            val fn1Indices = types.indices.filter { types[it] == function1 }
+            if (fn1Indices.size < 2 || "F" !in types) continue
+            val longPressParamIdx = fn1Indices[1]
             val mutable = mutableClassDefBy(classDef.type).methods.single {
                 it.name == method.name && it.parameterTypes == method.parameterTypes
             }
@@ -208,9 +206,12 @@ internal fun BytecodePatchContext.hookLongPress() {
                 if (it.toString() == "J" || it.toString() == "D") 2 else 1
             }
             val first = mutable.implementation!!.registerCount - parameterRegisters
+            val longPressRegOffset = 1 + types.take(longPressParamIdx).sumOf {
+                if (it == "J" || it == "D") 2 else 1
+            }
             val longPress = mutable.implementation!!.instructions.toList().firstOrNull { instruction ->
                 instruction.opcode == Opcode.IPUT_OBJECT &&
-                    (instruction as? TwoRegisterInstruction)?.registerA == first + 4 &&
+                    (instruction as? TwoRegisterInstruction)?.registerA == first + longPressRegOffset &&
                     ((instruction as? ReferenceInstruction)?.reference as? FieldReference)
                         ?.type?.toString() == function1
             } ?: continue

@@ -41,7 +41,7 @@ private const val CONTEXT = "Landroid/content/Context;"
 internal const val EXTENDED_IMAGE_URL = "Lcom/instagram/model/mediasize/ExtendedImageUrl;"
 
 /** The Kotlin file of Media's helpers (obfuscated to LX/06wr; on Instagram 458). */
-internal const val MEDIA_EXT = "LX/06vl;"
+internal const val MEDIA_EXT = "LX/06vk;"
 
 /**
  * What the feed's image use case logs when a post's picture has no address. Only the method that

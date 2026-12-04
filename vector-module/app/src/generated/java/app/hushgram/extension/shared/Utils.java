@@ -117,7 +117,7 @@ public class Utils {
     /** Canonical production identity from the bundle used to patch this app. */
     @SuppressWarnings("SameReturnValue")
     public static String getSourceBuildIdentity() {
-        return "hg1:vector-458.0.0.0.143";
+        return "hg1:vector-458.0.0.0.152";
     }
 
     private static PackageInfo getPackageInfo() throws PackageManager.NameNotFoundException {

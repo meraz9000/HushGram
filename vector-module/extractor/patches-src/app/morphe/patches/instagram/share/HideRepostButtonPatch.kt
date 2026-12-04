@@ -67,7 +67,7 @@ internal const val REPOST_COUNT_LABEL = ", shouldShowRepostCount="
 internal const val REPOST_ANIMATE_LABEL = ", shouldAnimateRepostButton="
 
 /** The post model, a kept name. */
-internal const val MEDIA = "LX/06oj;"
+internal const val MEDIA = "LX/06oh;"
 
 /**
  * The field that says whether a post or reel can be reposted. Its name predates reposts; 449's

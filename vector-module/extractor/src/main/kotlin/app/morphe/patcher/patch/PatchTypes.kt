@@ -192,8 +192,8 @@ interface DocumentFile : Document, Closeable
 
 data class PackageMetadata(
     val packageName: String = "com.instagram.android",
-    val versionName: String = "458.0.0.0.143",
-    val versionCode: String = "386412855",
+    val versionName: String = "458.0.0.0.152",
+    val versionCode: String = "386413744",
 )
 
 class ResourcePatchContext(

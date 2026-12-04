@@ -41,7 +41,7 @@ internal const val FEED_START_WITH_SOUND = "$FEED_SOUND->startWithSound(Ljava/la
 /** A string only the feed video controller loads, in its volume key handler. */
 internal const val FEED_CONTROLLER_STRING = "feed_video_crash_when_adjusting_volume"
 
-private const val MEDIA = "LX/06oj;"
+private const val MEDIA = "LX/06oh;"
 
 private fun refuse(detail: String): Nothing = throw PatchException("$PATCH: $detail")
 

@@ -41,7 +41,7 @@ internal object SizePickerFingerprint : Fingerprint(
     parameters = listOf("Ljava/lang/Integer;", "Ljava/util/List;", "I"),
     custom = { method, _ ->
         AccessFlags.STATIC.isSet(method.accessFlags) && (
-            (method.definingClass == "LX/05zK;" && method.name == "A02") || (
+            (method.definingClass == "LX/05zR;" && method.name == "A02") || (
                 method.returnType == EXTENDED_IMAGE_URL && method.implementation?.instructions?.any {
                     val called = (it as? ReferenceInstruction)?.reference as? MethodReference
                     called != null && called.definingClass == EXTENDED_IMAGE_URL && called.name == "getWidth"
