@@ -93,7 +93,9 @@ public final class InstantsSeen {
                 String callers = callers();
                 Logger.diagnosticInfo(DiagnosticCategory.DOWNLOADS, SOURCE, () ->
                     "consume id=" + tag(id) + " force=" + force + " callers=" + callers);
-                MAIN.post(InstantsSeen::show);
+                if (on()) {
+                    MAIN.post(InstantsSeen::show);
+                }
             }
         } catch (Throwable t) {
             HookStatus.threw(FamilyNames.KEEP_INSTANTS, "consumption", t);

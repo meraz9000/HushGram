@@ -280,11 +280,20 @@ object VectorExporter {
         val newInsns = newImpl.instructions.toList()
 
         // Case 1: Pure Prefix Hook!
-        // All edits inserted at index 0, tail matches original instructions identically,
-        // and no branch in prefix jumps past prefixLen!
+        // All edits inserted at index 0, tail matches original instructions (allowing 1 NOP alignment
+        // shift for switch/array payloads), and no branch in prefix jumps past prefixLen!
         if (edits.isNotEmpty() && edits.all { it.index == 0 && it.op in setOf("addInstruction", "addInstructions", "addInstructionsWithLabels") }) {
-            val prefixLen = newInsns.size - origInsns.size
-            if (prefixLen > 0 && tailMatches(origInsns, newInsns, prefixLen)) {
+            val rawDiff = newInsns.size - origInsns.size
+            val prefixLen = when {
+                rawDiff > 0 && tailMatches(origInsns, newInsns, rawDiff) -> rawDiff
+                // If dexlib2 inserted/removed 1 alignment NOP before a switch/array payload at the end,
+                // locate where the first 4 original opcodes appear in newInsns.
+                origInsns.size >= 4 -> (1..minOf(40, newInsns.size - 4)).firstOrNull { off ->
+                    (0 until 4).all { k -> origInsns[k].opcode == newInsns[off + k].opcode }
+                } ?: -1
+                else -> -1
+            }
+            if (prefixLen > 0) {
                 val addrs = computeAddresses(newInsns)
                 val addrToIdx = HashMap<Int, Int>(newInsns.size * 2)
                 for (i in newInsns.indices) addrToIdx[addrs[i]] = i
