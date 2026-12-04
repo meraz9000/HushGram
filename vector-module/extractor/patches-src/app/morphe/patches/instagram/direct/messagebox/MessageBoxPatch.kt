@@ -47,7 +47,7 @@ internal val BOX_BUTTON_NAMES = listOf("GALLERY", "STICKER", "VOICE_MESSAGE")
  * Instagram 452's row_thread_composer_button_gallery, row_thread_composer_button_sticker and
  * row_thread_composer_voice ids, in the order of [BOX_BUTTON_NAMES]. The same in all three 452 builds (aapt2).
  */
-internal val BOX_BUTTON_IDS = listOf(0x7f0b3878, 0x7f0b3882, 0x7f0b389c)
+internal val BOX_BUTTON_IDS = listOf(0x7f0b387f, 0x7f0b3889, 0x7f0b38a3)
 
 /**
  * Leaves the gallery, sticker and voice message buttons off the message box of a chat, as the user

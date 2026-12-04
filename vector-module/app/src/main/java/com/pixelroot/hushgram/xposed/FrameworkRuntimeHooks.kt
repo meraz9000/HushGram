@@ -657,9 +657,9 @@ object FrameworkRuntimeHooks {
             }
         }
 
-        // Instagram 458.0.0.0.152 Prism Sans static Typeface holder (`X.01kB.<clinit>`)
-        val prismFontClass = loadClass("X.01kB")
-        hookClinitSafe("X.01kB.<clinit>", prismFontClass) { chain ->
+        // Instagram 459.0.0.0.5 Prism Sans static Typeface holder (`X.01kO.<clinit>`)
+        val prismFontClass = loadClass("X.01kO")
+        hookClinitSafe("X.01kO.<clinit>", prismFontClass) { chain ->
             val res = chain.proceed()
             if (prismFontClass != null) {
                 runCatching { patchPrismTypefaces(prismFontClass) }
@@ -710,18 +710,18 @@ object FrameworkRuntimeHooks {
         }
 
         // -----------------------------------------------------------------------------------------
-        // 10. Reel Download Row Injection (Instagram 458.0.0.0.152 Reels 3-dot sheet)
+        // 10. Reel Download Row Injection (Instagram 459.0.0.0.5 Reels 3-dot sheet)
         // -----------------------------------------------------------------------------------------
-        val reelMenuHelper = loadClass("X.09HS")
+        val reelMenuHelper = loadClass("X.09Hs")
         val mediaOptionClass = loadClass("com.instagram.feed.media.mediaoption.MediaOption\$Option")
         val downloadOption = runCatching { mediaOptionClass?.getField("DOWNLOAD")?.get(null) }.getOrNull()
         if (reelMenuHelper != null && downloadOption != null) {
             val addRowMethod = reelMenuHelper.declaredMethods.firstOrNull {
-                it.name == "A0Z" && it.parameterCount == 4 && it.returnType == Void.TYPE
+                it.name == "A0a" && it.parameterCount == 4 && it.returnType == Void.TYPE
             }
             if (addRowMethod != null) {
                 addRowMethod.isAccessible = true
-                hookSafe("X.09HS.A0Z(ReelDownload)", addRowMethod) { chain ->
+                hookSafe("X.09Hs.A0a(ReelDownload)", addRowMethod) { chain ->
                     val option = chain.getArg(1)
                     val sheet = chain.getArg(2)
                     if (option === downloadOption && sheet != null) {
@@ -755,11 +755,11 @@ object FrameworkRuntimeHooks {
             }
         }
 
-        val clipsDownloadHelper = loadClass("X.0DEv")
+        val clipsDownloadHelper = loadClass("X.0DdF")
         if (clipsDownloadHelper != null) {
             for (m in clipsDownloadHelper.declaredMethods) {
                 if (m.name == "A05" && m.returnType == Boolean::class.javaPrimitiveType && m.parameterCount == 2) {
-                    hookSafe("X.0DEv.A05", m) { chain ->
+                    hookSafe("X.0DdF.A05", m) { chain ->
                         val orig = chain.proceed() as Boolean
                         runCatching { ReelDownload.offer(orig) }.getOrDefault(orig)
                     }

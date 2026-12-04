@@ -36,7 +36,7 @@ internal const val BLOCK_HELPER_ANCHOR = "comment_deletion_bottom_sheet_upsell"
 private const val BLOCK_CONTEXT = "Landroid/content/Context;"
 private const val BLOCK_ACTIVITY = "Landroidx/fragment/app/FragmentActivity;"
 private const val BLOCK_SESSION = "Lcom/instagram/common/session/UserSession;"
-private const val BLOCK_USER = "LX/02gl;"
+private const val BLOCK_USER = "LX/02hb;"
 private const val BLOCK_STRING = "Ljava/lang/String;"
 private const val BLOCK_OBJECT = "Ljava/lang/Object;"
 

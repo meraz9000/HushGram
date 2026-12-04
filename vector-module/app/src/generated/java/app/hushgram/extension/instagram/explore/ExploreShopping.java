@@ -137,12 +137,16 @@ public final class ExploreShopping {
      * The content of an Explore section: the object holding its tiles. The patch writes the body,
      * which reads the section's content field. Answers an Object.
      */
-    public static Object content(Object section) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(46, section); }
+    public static Object content(Object section) {
+        return null;
+    }
 
     /**
      * Whether [value] is one of Explore's tiles. The patch writes the body, an instance-of the tile
      * class, so a post, a section or anything else a section's content holds is never read for a
      * kind.
      */
-    public static boolean isTile(Object value) { return com.pixelroot.hushgram.runtime.StubBridge.invokeBoolean(47, value); }
+    public static boolean isTile(Object value) {
+        return false;
+    }
 }

@@ -36,7 +36,7 @@ internal const val HOLD_LIKE =
 internal const val CONTEXT_OF_STUB = "contextOf"
 internal const val LIKE_AGAIN_STUB = "likeAgain"
 
-internal const val MEDIA = "LX/06oh;"
+internal const val MEDIA = "LX/06ow;"
 internal const val FRAGMENT = "Landroidx/fragment/app/Fragment;"
 internal const val GET_CONTEXT = "$FRAGMENT->getContext()Landroid/content/Context;"
 private const val FUNCTION0 = "Lkotlin/jvm/functions/Function0;"

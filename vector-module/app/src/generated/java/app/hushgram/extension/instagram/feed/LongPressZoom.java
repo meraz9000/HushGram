@@ -226,7 +226,7 @@ public final class LongPressZoom {
      * The media_type of a post: 1 for a photo, 2 for a video, 8 for a carousel, and 0 when it
      * doesn't say. The patch writes the body, which reads the post's media_type. 0 as built.
      */
-    public static int mediaType(Object media) { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(50, media); }
+    public static int mediaType(Object media) { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(40, media); }
 
     /** Whether a zoom is on screen. */
     static boolean isShown() {

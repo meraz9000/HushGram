@@ -25,7 +25,7 @@ internal const val PROFILE_TABS = "$EXTENSION_PACKAGE/profile/ProfileTabs;"
 internal const val TABS_HOOK = "$PROFILE_TABS->tabs(Ljava/util/List;)Ljava/util/List;"
 
 private const val LIST = "Ljava/util/List;"
-private const val USER = "LX/02gl;"
+private const val USER = "LX/02hb;"
 
 /** The keys Instagram gives the profile's tabs, which the builder of a profile's tab list names. */
 internal val PROFILE_TAB_KEYS = listOf(

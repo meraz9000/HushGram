@@ -74,7 +74,7 @@ public final class InstagramChats {
     }
 
     /** The session of the account a chat store belongs to, the store that records which chats were seen. */
-    public static Object storeSession(Object store) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(49, store); }
+    public static Object storeSession(Object store) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(39, store); }
 
     /** The key of the chat an inbox row's summary is for. */
     public static Object chatKey(Object thread) {

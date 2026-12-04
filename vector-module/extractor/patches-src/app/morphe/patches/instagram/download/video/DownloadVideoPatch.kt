@@ -114,7 +114,7 @@ private const val FEED_MENU_ITEM_STATE = "feedMenuItemState"
 private const val CAROUSEL_INDEX = "carouselIndex"
 
 /** Instagram's helpers on a Media (obfuscated to LX/06wr; on Instagram 458). */
-internal const val MEDIA_EXT = "LX/06vk;"
+internal const val MEDIA_EXT = "LX/06vy;"
 private const val CAROUSEL_FIELD = "carousel_media"
 
 /**
@@ -241,7 +241,7 @@ internal fun BytecodePatchContext.findFeedMenu(): FeedMenu {
         "$PATCH: expected one class named $FEED_HELPER_NAME, found " + if (helpers.isEmpty()) "none" else helpers.joinToString { it.type },
     )
     if (eligibles.isEmpty()) {
-        classDefByOrNull("LX/0DEv;")?.methods?.firstOrNull {
+        classDefByOrNull("LX/0DdF;")?.methods?.firstOrNull {
             it.name == "A05" && it.returnType == "Z"
         }?.let { eligibles += it }
     }

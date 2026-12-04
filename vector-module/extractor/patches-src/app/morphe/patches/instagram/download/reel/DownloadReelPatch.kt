@@ -179,27 +179,27 @@ internal fun BytecodePatchContext.offerDownloadOnEveryReel() {
         }
     }
     if (handlers.isEmpty()) {
-        val helperCd = classDefByOrNull("LX/09HS;")
+        val helperCd = classDefByOrNull("LX/09Hs;")
         helperCd?.methods?.firstOrNull {
             !AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == "V" &&
                 it.parameterTypes.map(Any::toString) == listOf(OPTION) &&
-                ((it.implementation?.instructions?.count() ?: 0) > 500 || it.name == "A0d")
+                ((it.implementation?.instructions?.count() ?: 0) > 500 || it.name == "A0e")
         }?.let { handlers += it }
     }
     if (eligibles.isEmpty()) {
-        classDefByOrNull("LX/0DEv;")?.methods?.firstOrNull {
+        classDefByOrNull("LX/0DdF;")?.methods?.firstOrNull {
             it.name == "A05" && it.returnType == "Z"
         }?.let { eligibles += it }
     }
     if (rowAdders.isEmpty()) {
-        classDefByOrNull("LX/09HS;")?.methods?.firstOrNull { m ->
+        classDefByOrNull("LX/09Hs;")?.methods?.firstOrNull { m ->
             val p = m.parameterTypes.map(Any::toString)
             !AccessFlags.STATIC.isSet(m.accessFlags) && m.returnType == "V" &&
                 p.size == 6 && p[0] == CONTEXT && p[1] == OPTION && p[4] == "Ljava/lang/Integer;" && p[5] == "Ljava/lang/String;"
         }?.let { rowAdders += it }
     }
     if (reducedLists.isEmpty()) {
-        classDefByOrNull("LX/09HS;")?.methods?.firstOrNull {
+        classDefByOrNull("LX/09Hs;")?.methods?.firstOrNull {
             it.returnType == "Ljava/util/List;" && it.name == "A07"
         }?.let { reducedLists += it }
     }

@@ -595,38 +595,49 @@ public final class HomeNextPage {
      * Home's list, the view the adapter draws into, read through the adapter's host the way
      * Instagram reads it for its most visible post. The patch writes the body. Null as built.
      */
-    public static Object listOf(Object adapter) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(41, adapter); }
+    public static Object listOf(Object adapter) {
+        return null;
+    }
 
     /**
      * Home's load more policy, from the adapter's field holding it. The patch writes the body. Null
      * as built.
      */
-    public static Object policyOf(Object adapter) { return com.pixelroot.hushgram.runtime.StubBridge.invokeObject(44, adapter); }
+    public static Object policyOf(Object adapter) {
+        return null;
+    }
 
     /**
      * The paging source of the feed the adapter reads its flag from, the one Instagram compares
      * with Following's to apply Following's end card rule. The patch writes the body. Null as
      * built, which a build without the body never gets this far to read.
      */
-    public static String sourceOf(Object feed) { return (String) com.pixelroot.hushgram.runtime.StubBridge.invokeObject(45, feed); }
+    public static String sourceOf(Object feed) {
+        return null;
+    }
 
     /**
      * Whether the policy has a page loading: 1 when it does, 0 when it doesn't and -1 when it can't
      * be told. The patch writes the body, which asks the question both isLoading() and the call for
      * the next page ask.
      */
-    public static int loadingNow(Object policy) { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(42, policy); }
+    public static int loadingNow(Object policy) {
+        return -1;
+    }
 
     /**
      * Whether the policy's feed has a next page: 1 when it does, 0 when it doesn't and -1 when it
      * can't be told. The patch writes the body, which asks the question isLoading() and the load
      * more row's show check share.
      */
-    public static int moreLeft(Object policy) { return com.pixelroot.hushgram.runtime.StubBridge.invokeInt(43, policy); }
+    public static int moreLeft(Object policy) {
+        return -1;
+    }
 
     /**
      * Asks the policy for the next page with [params], the request's extra parameters, as Instagram
      * does when the loading row comes into view. The patch writes the body. Does nothing as built.
      */
-    public static void askNextPage(Object policy, Object params) { com.pixelroot.hushgram.runtime.StubBridge.invokeVoid(40, policy, params); }
+    public static void askNextPage(Object policy, Object params) {
+    }
 }

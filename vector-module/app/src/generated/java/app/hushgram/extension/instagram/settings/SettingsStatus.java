@@ -41,7 +41,7 @@ public final class SettingsStatus {
     }
 
     public static boolean buildExpiredPopup() {
-        return true;
+        return false;
     }
 
     public static boolean restoreTrust() {
@@ -81,7 +81,7 @@ public final class SettingsStatus {
     }
 
     public static boolean storySwipeReply() {
-        return false;
+        return true;
     }
 
     public static boolean storyUploadQuality() {
@@ -121,7 +121,7 @@ public final class SettingsStatus {
     }
 
     public static boolean feedSuggestions() {
-        return true;
+        return false;
     }
 
     /** Rewritten by Hide suggested posts when Home's reads and a post's type were found. */
@@ -252,7 +252,7 @@ public final class SettingsStatus {
 
     /** Rewritten by the Keep instants unseen patch. */
     public static boolean keepInstants() {
-        return true;
+        return false;
     }
 
     public static boolean profileTabs() {

@@ -22,8 +22,8 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 
 /** Instagram's post, reel or story, which keeps its name. */
-internal const val MEDIA = "LX/06oh;"
-internal const val USER = "LX/02gl;"
+internal const val MEDIA = "LX/06ow;"
+internal const val USER = "LX/02hb;"
 internal const val VIDEO_VERSION = "Lcom/instagram/api/schemas/VideoVersionIntf;"
 internal const val PANDO_VIDEO_VERSION = "Lcom/instagram/api/schemas/ImmutablePandoVideoVersion;"
 
@@ -124,7 +124,7 @@ internal fun BytecodePatchContext.mediaBridges(patch: String): () -> Unit {
     val mediaId = classDefBy(MEDIA).methods.singleOrNull {
         it.name == "getId" && it.parameterTypes.isEmpty() && it.returnType == "Ljava/lang/String;"
     } ?: classDefBy(MEDIA).methods.singleOrNull {
-        (it.name == "CPg" || it.name == "CQ4" || it.name == "CQN") && it.parameterTypes.isEmpty() && it.returnType == "Ljava/lang/String;"
+        (it.name == "CPg" || it.name == "CQ4" || it.name == "CQN" || it.name == "CRI") && it.parameterTypes.isEmpty() && it.returnType == "Ljava/lang/String;"
     } ?: throw PatchException("$patch: $MEDIA has no getId()")
     // A version comes as either of Instagram's two classes, so it's read through their interface,
     // by the name the tree-backed class gives each getter.
