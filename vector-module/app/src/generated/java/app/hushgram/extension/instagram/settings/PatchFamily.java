@@ -114,7 +114,7 @@ public enum PatchFamily {
     INBOX_SUGGESTIONS(FamilyNames.INBOX_SUGGESTIONS, "inboxSuggestions", null, Settings.HIDE_INBOX_SUGGESTIONS),
     INSTANTS(FamilyNames.INSTANTS, "instants", null, Settings.HIDE_INSTANTS),
     SAVE_INSTANTS_BUTTON(FamilyNames.SAVE_INSTANTS_BUTTON, "saveInstantsButton", null,
-            Settings.SAVE_INSTANTS_BUTTON),
+            Settings.SAVE_INSTANTS_BUTTON, Settings.SAVE_STORY_BUTTON),
     GALLERY_INSTANTS(FamilyNames.GALLERY_INSTANTS, "galleryInstants", null, Settings.GALLERY_INSTANTS),
     KEEP_INSTANTS(FamilyNames.KEEP_INSTANTS, "keepInstants", null, Settings.KEEP_INSTANTS),
     SHARE_SHEET(FamilyNames.SHARE_SHEET, "shareSheet", null, Settings.HIDE_SHARE_SHEET_GROUP),

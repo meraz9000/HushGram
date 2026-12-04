@@ -808,6 +808,34 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_hide_instants", FALSE, true);
 
     /**
+     * Tap and hold an instant (a friend's quick photo or video in the Instants feed) to save that
+     * instant the way Download any reel saves a reel. Nothing saves unless held. Off to start.
+     */
+    public static final BooleanSetting SAVE_INSTANTS_BUTTON =
+            new BooleanSetting("hushgram_save_instants_button", FALSE);
+
+    /**
+     * A Save button in the reply bar of a story, which saves that story the way Download any reel
+     * saves a reel. Nothing saves unless the button is tapped. Off to start.
+     */
+    public static final BooleanSetting SAVE_STORY_BUTTON =
+            new BooleanSetting("hushgram_save_story_button", FALSE);
+
+    /**
+     * A gallery button on the Instants camera ({@link app.hushgram.extension.instagram.download.InstantsGallery}).
+     * Pick a photo and Instagram opens the instant preview with it, ready to send. Off to start.
+     */
+    public static final BooleanSetting GALLERY_INSTANTS =
+            new BooleanSetting("hushgram_gallery_instants", FALSE);
+
+    /**
+     * Viewed instants stay unseen until the eye button marks one seen
+     * ({@link app.hushgram.extension.instagram.download.InstantsSeen}). Off to start.
+     */
+    public static final BooleanSetting KEEP_INSTANTS =
+            new BooleanSetting("hushgram_keep_instants_unseen", FALSE);
+
+    /**
      * The New group button beside the share sheet's search bar, whichever form Instagram gives it,
      * and the button that sends to the people you picked there as a group. Off to start.
      */

@@ -54,8 +54,8 @@ internal const val ROOM_LOADER =
 internal const val HELPER_NAME = "ReelOptionsOverflowHelper"
 internal const val REEL_ITEM = "Lcom/instagram/model/reels/ReelItem;"
 
-/** Instagram 458's id/instant_reply_bar, the story and instants viewer's reply bar (aapt2). */
-internal const val REPLY_BAR_ID = 0x7f0b213c
+/** Instagram 459's id/instant_reply_bar, the story and instants viewer's reply bar (aapt2). */
+internal const val REPLY_BAR_ID = 0x7f0b2158
 
 @Suppress("unused")
 val saveInstantsPatch = bytecodePatch(

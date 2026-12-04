@@ -36,7 +36,10 @@ final class MessagesCategory {
                 || build.contains(PatchFamily.SCREENSHOT_BLOCK)
                 || build.contains(PatchFamily.KEEP_IN_CHAT)
                 || build.contains(PatchFamily.ASK_BEFORE_CALL)
-                || build.contains(PatchFamily.MESSAGE_BOX)) {
+                || build.contains(PatchFamily.MESSAGE_BOX)
+                || build.contains(PatchFamily.SAVE_INSTANTS_BUTTON)
+                || build.contains(PatchFamily.GALLERY_INSTANTS)
+                || build.contains(PatchFamily.KEEP_INSTANTS)) {
             PreferenceCategory messages = category(screen, L10n.t("Messages"), SettingsIcons.CHATS,
                     L10n.t("Keep your chats private and your inbox clear of extras."));
             if (build.contains(PatchFamily.NOTES_ROW)) {
@@ -60,6 +63,23 @@ final class MessagesCategory {
                 messages.addPreference(toggle(context, Settings.HIDE_INSTANTS, L10n.t("Hide Instants"),
                         L10n.t("Removes the stack of Instants (quick photos from friends) from your messages. "
                                 + "Restart Instagram to see the change.")));
+            }
+            if (build.contains(PatchFamily.GALLERY_INSTANTS)) {
+                messages.addPreference(toggle(context, Settings.GALLERY_INSTANTS,
+                        L10n.t("Add photos from the gallery to instants"),
+                        L10n.t("Puts a gallery button on the Instants camera. Pick a photo and Instagram opens the "
+                                + "instant preview with it, ready to send, the same pipeline a shutter press uses.")));
+            }
+            if (build.contains(PatchFamily.KEEP_INSTANTS)) {
+                messages.addPreference(toggle(context, Settings.KEEP_INSTANTS,
+                        L10n.t("Keep instants unseen"),
+                        L10n.t("Viewed instants stay unseen until you tap the eye button")));
+            }
+            if (build.contains(PatchFamily.SAVE_INSTANTS_BUTTON)) {
+                messages.addPreference(toggle(context, Settings.SAVE_INSTANTS_BUTTON,
+                        L10n.t("Hold to save instants"),
+                        L10n.t("Tap and hold an instant to save that photo or video to your gallery, the way "
+                                + "Download saves a reel. Nothing saves unless you hold.")));
             }
             if (build.contains(PatchFamily.THREAD_SEEN)) {
                 messages.addPreference(toggle(context, Settings.READ_WITHOUT_SEEN_RECEIPT,

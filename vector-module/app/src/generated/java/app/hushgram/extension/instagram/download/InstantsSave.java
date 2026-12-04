@@ -78,7 +78,10 @@ public final class InstantsSave {
 
     /** The instant's Media on screen now, or null. Guarded by {@link #LOCK}. */
     @Nullable
-    private static volatile Object current;
+    private static volatile Object currentInstant;
+    /** The story's Media on screen now, or null. Guarded by {@link #LOCK}. */
+    @Nullable
+    private static volatile Object currentStory;
     /** When the current media was bound, for placement windows. */
     private static volatile long boundAt;
     /** When a long-press last asked to save, so press and release make one save. */
@@ -112,7 +115,8 @@ public final class InstantsSave {
     /** What {@link #onInstant} does once the item's Media is in, tests included. */
     static void onInstantBound(@Nullable Object media) {
         try {
-            if (!on()) {
+            removeButton();
+            if (!instantsOn()) {
                 logOff();
                 return;
             }
@@ -120,8 +124,7 @@ public final class InstantsSave {
             if (media == null) {
                 return;
             }
-            bind(media);
-            removeButton();
+            bindInstant(media);
         } catch (Throwable t) {
             HookStatus.threw(FamilyNames.SAVE_INSTANTS_BUTTON, SWITCH, t);
         }
@@ -142,7 +145,7 @@ public final class InstantsSave {
     /** What the story viewer does once the item's Media is in: bind and place its button. */
     static void onViewBound(@Nullable Object media) {
         try {
-            if (!on()) {
+            if (!storiesOn()) {
                 logOff();
                 return;
             }
@@ -150,17 +153,26 @@ public final class InstantsSave {
             if (media == null) {
                 return;
             }
-            bind(media);
+            bindStory(media);
             place();
         } catch (Throwable t) {
             HookStatus.threw(FamilyNames.SAVE_INSTANTS_BUTTON, SWITCH, t);
         }
     }
 
-    /** Makes [media] the instant or story on screen. */
-    private static void bind(Object media) {
+    /** Makes [media] the instant on screen. */
+    private static void bindInstant(Object media) {
         synchronized (LOCK) {
-            current = media;
+            currentInstant = media;
+            boundAt = SystemClock.elapsedRealtime();
+        }
+        HookStatus.counted(FamilyNames.SAVE_INSTANTS_BUTTON, BOUND);
+    }
+
+    /** Makes [media] the story on screen. */
+    private static void bindStory(Object media) {
+        synchronized (LOCK) {
+            currentStory = media;
             boundAt = SystemClock.elapsedRealtime();
         }
         HookStatus.counted(FamilyNames.SAVE_INSTANTS_BUTTON, BOUND);
@@ -173,8 +185,9 @@ public final class InstantsSave {
         }
         loggedOff = true;
         Logger.diagnosticInfo(DiagnosticCategory.DOWNLOADS, SOURCE, () ->
-            "off: settingsReady " + Utils.settingsReady() + ", switch " +
-                (Utils.settingsReady() ? Settings.SAVE_INSTANTS_BUTTON.get() : null));
+            "off: settingsReady " + Utils.settingsReady()
+                + ", instants=" + (Utils.settingsReady() ? Settings.SAVE_INSTANTS_BUTTON.get() : null)
+                + ", stories=" + (Utils.settingsReady() ? Settings.SAVE_STORY_BUTTON.get() : null));
     }
 
     /**
@@ -184,7 +197,7 @@ public final class InstantsSave {
      */
     public static void composerCreated(View gallery, View sticker, View voice) {
         try {
-            if (!on()) {
+            if (!storiesOn()) {
                 return;
             }
             ViewGroup parent = gallery == null ? null : (ViewGroup) gallery.getParent();
@@ -317,16 +330,17 @@ public final class InstantsSave {
         }
     }
 
-    /** Clears the instant on screen, as the viewer's close will. Tests use it too. */
+    /** Clears the media on screen, as the viewer's close will. Tests use it too. */
     static void forget() {
         synchronized (LOCK) {
-            current = null;
+            currentInstant = null;
+            currentStory = null;
         }
     }
 
     /** The tap on the story Save button: saves the story on screen. */
     private static void tap(View button) {
-        saveCurrent(activity(button), button.getContext());
+        saveStory(activity(button), button.getContext());
     }
 
     /**
@@ -336,7 +350,7 @@ public final class InstantsSave {
      */
     public static void wrapLongPress(@Nullable Object handler, @Nullable String fieldName) {
         try {
-            if (!on() || handler == null || fieldName == null) {
+            if (!instantsOn() || handler == null || fieldName == null) {
                 return;
             }
             java.lang.reflect.Field field = field(handler.getClass(), fieldName);
@@ -347,8 +361,10 @@ public final class InstantsSave {
             if (original == null || java.lang.reflect.Proxy.isProxyClass(original.getClass())) {
                 return;
             }
-            Class<?> function = Class.forName("kotlin.jvm.functions.Function1");
-            if (!function.isInstance(original)) {
+            // Use the field's declared interface from Instagram's classloader, not the module's
+            // own Kotlin stdlib Function1 class.
+            Class<?> function = field.getType();
+            if (!function.isInterface() || !function.isInstance(original)) {
                 return;
             }
             Object wrapper = java.lang.reflect.Proxy.newProxyInstance(
@@ -358,8 +374,8 @@ public final class InstantsSave {
                     boolean isLongPressStart = "invoke".equals(method.getName())
                         && arguments != null && arguments.length == 1
                         && Boolean.TRUE.equals(arguments[0]);
-                    if (isLongPressStart) {
-                        boolean saved = saveCurrent(Utils.getActivity(), null);
+                    if (isLongPressStart && instantsOn()) {
+                        boolean saved = saveInstant(Utils.getActivity(), null);
                         if (saved && InstantsSeen.seenAndAdvance()) {
                             // The save marked this instant seen and moved past it. Instagram's
                             // menu would belong to the card that just left, so it doesn't run.
@@ -373,32 +389,53 @@ public final class InstantsSave {
                     }
                 });
             field.set(handler, wrapper);
-            Logger.diagnosticInfo(DiagnosticCategory.DOWNLOADS, SOURCE, () ->
-                "long-press wrapped on " + fieldName);
+            Logger.printInfo(() -> "InstantsSave: long-press wrapped on " + fieldName);
         } catch (Throwable t) {
             HookStatus.threw(FamilyNames.SAVE_INSTANTS_BUTTON, "long-press", t);
         }
     }
 
-    /** Saves the instant on screen once, for a long-press or the story button. */
-    static boolean saveCurrent(
+    /** Saves the instant on screen once, for a long-press. */
+    static boolean saveInstant(
         @Nullable Activity activity, @Nullable android.content.Context feedback
     ) {
+        if (!instantsOn()) {
+            logOff();
+            return false;
+        }
+        Object media;
+        synchronized (LOCK) {
+            media = currentInstant;
+        }
+        return saveMedia(media, activity, feedback);
+    }
+
+    /** Saves the story on screen once, for the story Save button. */
+    static boolean saveStory(
+        @Nullable Activity activity, @Nullable android.content.Context feedback
+    ) {
+        if (!storiesOn()) {
+            logOff();
+            return false;
+        }
+        Object media;
+        synchronized (LOCK) {
+            media = currentStory;
+        }
+        return saveMedia(media, activity, feedback);
+    }
+
+    /** Saves [media] once through the reel/story download pipeline. */
+    private static boolean saveMedia(
+        @Nullable Object media, @Nullable Activity activity, @Nullable android.content.Context feedback
+    ) {
         try {
-            if (!on()) {
-                logOff();
-                return false;
-            }
             long now = SystemClock.elapsedRealtime();
             synchronized (LOCK) {
                 if (lastSaveAt != 0 && now - lastSaveAt < 1_000) {
                     return false;
                 }
                 lastSaveAt = now;
-            }
-            Object media;
-            synchronized (LOCK) {
-                media = current;
             }
             if (media == null || activity == null) {
                 HookStatus.counted(FamilyNames.SAVE_INSTANTS_BUTTON, NOTHING);
@@ -491,9 +528,14 @@ public final class InstantsSave {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 
-    /** Whether the switch is on. The pause and the settings' readiness are read with it. */
-    private static boolean on() {
+    /** Whether Hold to save instants is on. */
+    private static boolean instantsOn() {
         return Utils.settingsReady() && Settings.SAVE_INSTANTS_BUTTON.get();
+    }
+
+    /** Whether Save button on stories is on. */
+    private static boolean storiesOn() {
+        return Utils.settingsReady() && Settings.SAVE_STORY_BUTTON.get();
     }
 
     /** The download glyph: an arrow into a tray, the way Instagram's own save glyphs read. */

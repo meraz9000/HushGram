@@ -808,12 +808,18 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_hide_instants", FALSE, true);
 
     /**
-     * A Save button in the reply bar of an instant (a friend's quick photo or video in the Instants
-     * feed), which saves that one instant the way Download any reel saves a reel. Nothing saves
-     * unless the button is tapped. Off to start.
+     * Tap and hold an instant (a friend's quick photo or video in the Instants feed) to save that
+     * instant the way Download any reel saves a reel. Nothing saves unless held. Off to start.
      */
     public static final BooleanSetting SAVE_INSTANTS_BUTTON =
             new BooleanSetting("hushgram_save_instants_button", FALSE);
+
+    /**
+     * A Save button in the reply bar of a story, which saves that story the way Download any reel
+     * saves a reel. Nothing saves unless the button is tapped. Off to start.
+     */
+    public static final BooleanSetting SAVE_STORY_BUTTON =
+            new BooleanSetting("hushgram_save_story_button", FALSE);
 
     /**
      * A gallery button on the Instants camera ({@link app.hushgram.extension.instagram.download.InstantsGallery}).

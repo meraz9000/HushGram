@@ -119,6 +119,12 @@ final class StoriesCategory {
                     L10n.t("Adds Download to the menu of anyone's story, photo or video, saved at your download quality. "
                             + "Off or paused, Instagram's own menu returns.")));
         }
+        if (build.contains(PatchFamily.SAVE_INSTANTS_BUTTON)) {
+            stories.add(toggle(context, Settings.SAVE_STORY_BUTTON, L10n.t("Save button on stories"),
+                    L10n.t("Puts a Save button in the reply bar under the story you're watching. "
+                            + "A tap saves that photo or video to your gallery, the way Download saves a reel. "
+                            + "Nothing saves unless you tap.")));
+        }
         if (build.contains(PatchFamily.STORY_UPLOAD_QUALITY)) {
             stories.add(toggle(context, Settings.UPLOAD_STORIES_AT_FULL_QUALITY, L10n.t("Upload stories at full quality"),
                     L10n.t("Video stories you post are sent at 1080p and a higher bitrate, as with Instagram's own Upload at "
