@@ -336,7 +336,7 @@ public final class InstantsSave {
      */
     public static void wrapLongPress(@Nullable Object handler, @Nullable String fieldName) {
         try {
-            if (handler == null || fieldName == null) {
+            if (!on() || handler == null || fieldName == null) {
                 return;
             }
             java.lang.reflect.Field field = field(handler.getClass(), fieldName);
